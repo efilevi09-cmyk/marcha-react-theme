@@ -10,11 +10,10 @@
 .native-content.is-page{display:grid;gap:28px;margin-inline:auto;padding-block:clamp(20px,4vw,48px) clamp(40px,6vw,80px)}
 .is-legal.native-content.is-page{max-width:calc(960px + var(--gutter) * 2)}
 .page-body{font-size:clamp(17px,1.2vw + 12px,20px);line-height:1.85;color:#2b2b2b;overflow-wrap:anywhere}
-/* The page's content arrives wrapped in a single mount element, so the reading
-   measure belongs on the text blocks inside it rather than on that wrapper.
-   Media is looked at, not read, so it keeps the page's full width. */
-.page-body>*{margin-inline:auto}
-.page-body :where(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote,pre,.page-toc){max-width:68ch;margin-inline:auto}
+/* Content pages run margin to margin: text and media both start at the gutter
+   line every other section starts at. Legal pages keep their own narrower
+   container, so their measure stays readable without a cap here. */
+.page-body>*{margin-inline:auto;max-width:none}
 .page-body :where(.about-gallery,figure,.wp-block-gallery){max-width:none;width:100%}
 .page-body :where(p,ul,ol){margin-block:0 1.1em}
 .page-body h2{font-size:clamp(24px,2.4vw,32px);line-height:1.25;margin:2em auto .6em;padding-inline-start:16px;border-inline-start:4px solid var(--c-mint);color:#000;scroll-margin-top:140px}

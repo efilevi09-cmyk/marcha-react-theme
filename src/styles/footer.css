@@ -10,9 +10,8 @@
 .ftr__social{display:flex;gap:12px}.ftr__social svg{width:28px;height:28px}.ftr a:hover{opacity:.8}
 
 /* Instagram strip */
-/* The Instagram strip sits inside the site margins like every other section,
-   instead of running edge to edge past them. */
-.ig{background:#fff;text-align:center;padding-top:48px;padding-inline:var(--gutter)}
+/* The Instagram strip runs edge to edge on purpose: the grid is the band. */
+.ig{background:#fff;text-align:center;padding-top:48px}
 .ig__title{font-family:var(--f-body);font-weight:300;font-size:clamp(26px,4.5vw,44px);letter-spacing:.01em;margin:0 0 8px;color:#222}
 .ig__handle{margin:0 0 24px;color:#777;font-size:clamp(16px,2vw,20px)}
 .ig__handle a{color:inherit;text-decoration:none}.ig__handle a:hover{text-decoration:underline}
