@@ -45,16 +45,18 @@
   .about__stats{grid-template-columns:repeat(4,1fr)}
 }
 /* Branches: sharp full-bleed photo with a translucent black layer so the text stays readable */
-.branches{position:relative;isolation:isolate;color:#fff;text-align:center;padding:clamp(56px,9vw,120px) var(--gutter);background:var(--branches-m) center 30%/cover no-repeat}
+/* One branch card does not need a full screen of height. Padding and the script
+   title are both halved so the band reads as a stop on the way down, not a chapter. */
+.branches{position:relative;isolation:isolate;color:#fff;text-align:center;padding:clamp(20px,3vw,44px) var(--gutter);background:var(--branches-m) center 30%/cover no-repeat}
 .branches::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:-1}
 @media(min-width:768px){.branches{background-image:var(--branches-d)}}
 .branches__inner{max-width:900px;margin-inline:auto}
-.branches .script-title{opacity:.22;color:#fff}
-.branches .section-title{color:#fff}
-.branches__list{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px}
-.branches__list li{display:grid;gap:8px;justify-items:center;padding:24px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
-.branches__list h3{margin:0;font-size:clamp(24px,3vw,30px)}
-.branches__list p{margin:0;font-size:20px}
+.branches .script-title{opacity:.22;color:#fff;font-size:clamp(32px,5.5vw,72px)}
+.branches .section-title{color:#fff;font-size:clamp(24px,3vw,36px)}
+.branches__list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:16px}
+.branches__list li{display:grid;gap:8px;justify-items:center;padding:16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);backdrop-filter:blur(2px)}
+.branches__list h3{margin:0;font-size:clamp(20px,2.2vw,26px)}
+.branches__list p{margin:0;font-size:18px}
 @media(min-width:700px){.branches__list{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 /* One branch shouldn't stretch the full 900px of the section. */
 .branches__list li:only-child{width:100%;max-width:420px;margin-inline:auto}

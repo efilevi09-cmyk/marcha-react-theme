@@ -24,7 +24,9 @@
 .pcard__price s{opacity:.6;margin-inline-end:6px}
 .pcard__btn{display:block;background:#000;color:#fff;text-align:center;padding:14px;margin:0 10px 10px}
 
-.shop{max-width:1440px;margin-inline:auto}
+/* The shop uses the same width as every other section: the viewport inside the
+   gutters. A cap of its own left the category pages narrower than the home page. */
+.shop{margin-inline:auto}
 /* 34vw keeps the same slice of the artwork at every desktop width, because the art is
    16:9 and full-bleed, so image height tracks viewport width too. Below ~750px the
    240px floor takes over and the picture is cropped side to side instead, which shows
