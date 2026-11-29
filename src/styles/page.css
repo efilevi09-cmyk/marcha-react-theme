@@ -4,17 +4,10 @@
 .pagehero__title{position:relative;font-size:clamp(30px,5vw,56px);line-height:1.15;margin:0 auto;max-width:18ch;text-wrap:balance}
 .pagehero__title::after{content:"";display:block;width:72px;height:4px;margin:18px auto 0;background:var(--c-mint);border-radius:4px}
 
-/* Content pages run the full site width inside the gutters, like every other section.
-   The reading measure is kept on the text itself (.page-body > *), not on the page,
-   so galleries and figures can use the whole width while paragraphs stay readable. */
-.native-content.is-page{display:grid;gap:28px;margin-inline:auto;padding-block:clamp(20px,4vw,48px) clamp(40px,6vw,80px)}
+.native-content.is-page{display:grid;gap:28px;max-width:calc(820px + var(--gutter) * 2);margin-inline:auto;padding-block:clamp(20px,4vw,48px) clamp(40px,6vw,80px)}
 .is-legal.native-content.is-page{max-width:calc(960px + var(--gutter) * 2)}
 .page-body{font-size:clamp(17px,1.2vw + 12px,20px);line-height:1.85;color:#2b2b2b;overflow-wrap:anywhere}
-/* Content pages run margin to margin: text and media both start at the gutter
-   line every other section starts at. Legal pages keep their own narrower
-   container, so their measure stays readable without a cap here. */
-.page-body>*{margin-inline:auto;max-width:none}
-.page-body :where(.about-gallery,figure,.wp-block-gallery){max-width:none;width:100%}
+.page-body>*{max-width:68ch;margin-inline:auto}
 .page-body :where(p,ul,ol){margin-block:0 1.1em}
 .page-body h2{font-size:clamp(24px,2.4vw,32px);line-height:1.25;margin:2em auto .6em;padding-inline-start:16px;border-inline-start:4px solid var(--c-mint);color:#000;scroll-margin-top:140px}
 .page-body h3{font-size:clamp(20px,1.8vw,24px);margin:1.6em auto .4em;color:#000;scroll-margin-top:140px}
