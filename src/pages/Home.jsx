@@ -8,8 +8,8 @@ import '../styles/home.css';
 
 const up = (path) => encodeURI(`${window.MARCHA?.uploadsUrl || ''}/${path}`);
 const SHOWCASE = [
-  { slug: 'flats', side: 'right', img: '2026/11/marcha-hero-flats4-wide.jpg', imgM: '2026/11/marcha-hero-flats4-tall.jpg', alt: 'אישה בשמלה צנועה קוראת ספר בבית קפה פריזאי ונועלת נעלי בובה בגוון קוניאק של מרשה בלרינה', eyebrow: 'Café de Paris', title: 'נעלי בובה לכל יום', text: '66 דגמים עגולים בצבעים שאי אפשר לבחור ביניהם – ועוד 3 זוגות ב-300 ₪.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
-  { slug: 'boots', side: 'right', img: '2026/10/marcha-hero-boots2-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'שתי נשים בפריז בגשם נועלות מגפי גומי קצרים של מרשה בלרינה', eyebrow: 'Rainy Paris', title: 'מגפי גומי לחורף', text: 'מגפי צ׳לסי קצרים ואלגנטיים – שחור מבריק, קטיפה ואפור. יוצאים לגשם בסטייל.', cta: 'למגפיים', to: '/product-category/boots/' },
+  { slug: 'flats', side: 'right', img: '2026/11/marcha-hero-flats4-wide.jpg', imgM: '2026/11/marcha-hero-flats4-tall.jpg', alt: 'אישה בשמלה צנועה קוראת ספר בבית קפה פריזאי ונועלת נעלי בובה בגוון קוניאק של מרשה בלרינה', eyebrow: 'La Ballerine d’hiver', title: 'נעלי בובה לכל יום', text: '66 דגמים עגולים, שטוחים לחלוטין, במידות 22 עד 43. שלושה זוגות ב300 ₪.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
+  { slug: 'boots', side: 'right', img: '2026/10/marcha-hero-boots2-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'שתי נשים בפריז בגשם נועלות מגפי גומי קצרים של מרשה בלרינה', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/boots/' },
 ];
 const CATS = [
   { href: 'product-category/balarina-a/', img: '2026/10/marcha-cat-round.jpg', alt: 'אישה ברחוב פריזאי נועלת נעלי בלרינה עגולות כתומות', title: 'בלרינה עגול לנשים וילדות', sizes: 'מידות 22-43' },
@@ -40,9 +40,9 @@ export default function Home() {
     <>
       <h1 className="sr-only">מרשה בלרינה – נעלי בובה ובלרינה</h1>
       <Showcase slides={SHOWCASE} up={up} />
-      <ProductSection id="hot-title" title="הכי חם" script="pariz" orderby="popularity" terms={terms} pattern={PATTERN} />
+      <ProductSection id="hot-title" title="הכי חם" script="Nos iconiques" orderby="popularity" terms={terms} pattern={PATTERN} />
       <section className="block container">
-        <p className="script-title" aria-hidden="true">Your style</p>
+        <p className="script-title" aria-hidden="true">La collection</p>
         <h2 className="section-title">קטגוריות</h2>
         <div className="cats">
           {CATS.map((c) => (
@@ -57,14 +57,14 @@ export default function Home() {
             collections rank for their own colour terms instead of the home page. */}
         <ColorCollections />
       </section>
-      <ProductSection id="new-title" title="חדש באתר" script="New in" orderby="date" terms={terms} pattern={PATTERN} />
+      <ProductSection id="new-title" title="חדש באתר" script="Nouveautés" orderby="date" terms={terms} pattern={PATTERN} />
       <section className="block container home-reviews" aria-labelledby="reviews-title">
-        <p className="script-title" aria-hidden="true">Reviews</p>
+        <p className="script-title" aria-hidden="true">Les avis</p>
         <h2 className="section-title" id="reviews-title">מה הלקוחות אומרות</h2>
         <ReviewList perPage={6} />
       </section>
       <section className="block container about" aria-labelledby="about-title">
-        <p className="script-title" aria-hidden="true">About</p>
+        <p className="script-title" aria-hidden="true">Depuis 2005</p>
         <h2 className="section-title" id="about-title">מרשה מותג בין לאומי מאז 2005</h2>
         <div className="about__text">
           <p className="about__lead">נעלי בלרינה עם נשמה פריזאית.</p>
@@ -96,7 +96,7 @@ export default function Home() {
           resolutions. It sits under a 62% black wash, so it reads as texture. */}
       <section className="branches" aria-labelledby="branches-title" style={{ '--branches-d': `url(${up('2026/10/instagram-CX7_sa2KTzK-1-1254x1536.jpg')})`, '--branches-m': `url(${up('2026/10/instagram-CX7_sa2KTzK-1-836x1024.jpg')})` }}>
         <div className="branches__inner">
-          <p className="script-title" aria-hidden="true">Visit us</p>
+          <p className="script-title" aria-hidden="true">Se rencontrer</p>
           <h2 className="section-title" id="branches-title">{BRANCHES.length > 1 ? 'הסניפים שלנו' : 'הסניף שלנו'}</h2>
           <ul className="branches__list">
             {BRANCHES.map((b) => (
