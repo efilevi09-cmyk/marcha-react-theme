@@ -9,7 +9,7 @@ import '../styles/home.css';
 const up = (path) => encodeURI(`${window.MARCHA?.uploadsUrl || ''}/${path}`);
 const SHOWCASE = [
   { slug: 'flats', side: 'right', img: '2026/11/marcha-hero-flats4-wide.jpg', imgM: '2026/11/marcha-hero-flats4-tall.jpg', alt: 'אישה בשמלה צנועה קוראת ספר בבית קפה פריזאי ונועלת נעלי בובה בגוון קוניאק של מרשה בלרינה', eyebrow: 'La Ballerine d’hiver', title: 'נעלי בובה לכל יום', text: '66 דגמים עגולים, שטוחים לחלוטין, במידות 22 עד 43. שלושה זוגות ב300 ₪.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
-  { slug: 'boots', side: 'right', img: '2026/10/marcha-hero-boots2-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'שתי נשים בפריז בגשם נועלות מגפי גומי קצרים של מרשה בלרינה', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/boots/' },
+  { slug: 'boots', side: 'right', img: '2026/11/marcha-hero-boots3-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'רחוב פריזאי בגשם בשעת בין ערביים, אישה במעיל טרנץ׳ הולכת על אבני מדרכה רטובות ונועלת מגפי צ׳לסי שחורים קצרים', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/boots/' },
 ];
 const CATS = [
   { href: 'product-category/balarina-a/', img: '2026/10/marcha-cat-round.jpg', alt: 'אישה ברחוב פריזאי נועלת נעלי בלרינה עגולות כתומות', title: 'בלרינה עגול לנשים וילדות', sizes: 'מידות 22-43' },
