@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useCart } from '../lib/CartContext.jsx';
 import { Link } from 'react-router-dom';
-import { money, toMinor } from '../lib/format.js';
+import { money } from '../lib/format.js';
 import { BUNDLE } from '../lib/config.js';
 import { BasketIcon } from './Icons.jsx';
 
@@ -10,28 +10,20 @@ const toPath = (url) => { try { return new URL(url).pathname; } catch (e) { retu
 /**
  * Price on a card.
  *
- * `bundle` is false for anything outside the 3-for-300 offer (boots, winter). Those must show
- * their own price: quoting the bundle unit price on a product the cart will charge in full is
- * a promise the checkout breaks.
+ * Always this product's own price. The 3-for-300 bundle unit price is never shown here: the
+ * cart charges the full price until three pairs are in it, so quoting 100 on a card is a
+ * promise the checkout breaks. The orange badge states the offer on its own.
  */
-export function Price({ prices, bundle = true }) {
+export function Price({ prices }) {
   const range = prices.price_range;
   const regular = range
     ? `${money(range.min_amount, prices)} – ${money(range.max_amount, prices)}`
     : money(prices.regular_price || prices.price, prices);
-  if (!bundle) {
-    const onSale = !range && prices.regular_price !== prices.price;
-    return (
-      <p className="pcard__price">
-        {onSale && <s>{regular}</s>}
-        <strong>{range ? regular : money(prices.price, prices)}</strong>
-      </p>
-    );
-  }
+  const onSale = !range && prices.regular_price !== prices.price;
   return (
     <p className="pcard__price">
-      <s>{regular}</s>
-      <strong>{money(toMinor(BUNDLE.unit, prices), prices)}</strong>
+      {onSale && <s>{regular}</s>}
+      <strong>{range ? regular : money(prices.price, prices)}</strong>
     </p>
   );
 }
@@ -85,7 +77,7 @@ export default function ProductCard({ p }) {
         {img && <img src={img.src} srcSet={img.srcset} sizes="(min-width:1025px) 25vw, 50vw" alt={img.alt || p.name} loading="lazy" />}
         <h3 dangerouslySetInnerHTML={{ __html: p.name }} />
         <Sold n={p.extensions?.marcha?.sold} reserve />
-        <Price prices={p.prices} bundle={p.extensions?.marcha?.bundle !== false} />
+        <Price prices={p.prices} />
       </Link>
       {sizes.length > 0 && (
         <div className={`pcard__sizes${hint ? ' is-hint' : ''}`} role="group" aria-label="בחירת מידה">
