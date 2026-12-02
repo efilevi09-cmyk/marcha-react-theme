@@ -97,3 +97,15 @@ export const submitReview = (data) => request('marcha/v1/reviews', { method: 'PO
 export const getInstagram = () => request('marcha/v1/instagram');
 export const applyCoupon = (code) => request('wc/store/v1/cart/apply-coupon', { method: 'POST', body: { code } });
 export const removeCoupon = (code) => request('wc/store/v1/cart/remove-coupon', { method: 'POST', body: { code } });
+
+/**
+ * Price of one size. A variable product only carries its range (119 to 139), so the price of the
+ * size the shopper picked has to be read from that variation, once, and kept.
+ */
+const variationPrices = new Map();
+export const getVariationPrices = async (id) => {
+  if (variationPrices.has(id)) return variationPrices.get(id);
+  const v = await request(`wc/store/v1/products/${id}`);
+  if (v && v.prices) variationPrices.set(id, v.prices);
+  return (v && v.prices) || null;
+};
