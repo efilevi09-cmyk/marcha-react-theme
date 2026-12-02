@@ -4,7 +4,7 @@ import * as api from '../lib/api.js';
 import { trackViewItem } from '../lib/track.js';
 import { useCart } from '../lib/CartContext.jsx';
 import { BUNDLE, primaryCat } from '../lib/config.js';
-import { money, toMinor } from '../lib/format.js';
+import { money } from '../lib/format.js';
 import ProductCard, { Sold } from '../components/ProductCard.jsx';
 import { Stars, ReviewList, ReviewForm } from '../components/Reviews.jsx';
 import { ShareIcon, TruckIcon, ReturnIcon, ShieldIcon, CardIcon, ChatIcon, ZoomIcon, WhatsAppIcon, BasketIcon } from '../components/Icons.jsx';
@@ -48,6 +48,7 @@ export default function Product() {
   const [copied, setCopied] = useState(false);
   const [rating, setRating] = useState(null);
   const [needSize, setNeedSize] = useState(false); // set when someone tries to buy before picking a size
+  const [sizePrices, setSizePrices] = useState(null); // the chosen size's own price, once it is known
   const sizesRef = useRef(null);
 
   useEffect(() => { document.body.classList.add('is-product'); return () => document.body.classList.remove('is-product'); }, []);
@@ -72,6 +73,16 @@ export default function Product() {
 
   const sizeAttr = useMemo(() => p?.attributes?.find((a) => a.has_variations && /size/i.test(a.taxonomy || '')) || p?.attributes?.find((a) => a.has_variations), [p]);
   const variation = useMemo(() => p?.variations?.find((v) => v.attributes.some((a) => a.value === size)), [p, size]);
+
+  // Sizes are not all the same price, and the product payload carries only the range, so the
+  // chosen size's price is fetched and shown in place of it.
+  useEffect(() => {
+    setSizePrices(null);
+    if (!variation) return undefined;
+    let live = true;
+    api.getVariationPrices(variation.id).then((pr) => { if (live && pr) setSizePrices(pr); }).catch(() => { /* keep the range */ });
+    return () => { live = false; };
+  }, [variation]);
   const closeZoom = useCallback(() => setZoom(false), []);
 
   if (!p) {
@@ -109,12 +120,17 @@ export default function Product() {
 
   const img = p.images[active];
   const extraAttrs = (p.attributes || []).filter((a) => a.terms?.length);
-  // Boots and winter stock are outside the 3-for-300 offer, so they must never show the
-  // bundle unit price or the bundle badge — a shopper seeing ₪100 on a ₪329 boot is being
-  // quoted a price the cart will not honour.
+  // The price shown is always what the cart will charge for what is selected: the product's
+  // range until a size is picked, then that size's own price. The bundle unit price is an offer
+  // the cart only honours once three pairs are in it, so printing it here would quote a figure
+  // the checkout will not charge; `bundle` controls the orange badge only, never the price.
   const inBundle = p.extensions?.marcha?.bundle !== false;
-  const unitPrice = inBundle ? money(toMinor(BUNDLE.unit, p.prices), p.prices) : money(p.prices.price, p.prices);
-  const onSale = !inBundle && p.prices.regular_price !== p.prices.price;
+  const shown = sizePrices || p.prices;
+  const range = shown.price_range;
+  const unitPrice = range
+    ? `${money(range.min_amount, shown)} – ${money(range.max_amount, shown)}`
+    : money(shown.price, shown);
+  const onSale = !range && shown.regular_price !== shown.price;
 
   return (
     <>
@@ -151,7 +167,7 @@ export default function Product() {
             <b className={p.is_in_stock ? 'in' : 'out'}>{p.is_in_stock ? 'במלאי' : 'אזל מהמלאי'}</b>
           </p>
           <Sold n={p.extensions?.marcha?.sold} />
-          <p className="product__price">{(inBundle || onSale) && <s>{money(p.prices.regular_price, p.prices)}</s>} <strong>{unitPrice}</strong></p>
+          <p className="product__price">{onSale && <s>{money(shown.regular_price, shown)}</s>} <strong>{unitPrice}</strong></p>
           <div className="product__desc" dangerouslySetInnerHTML={{ __html: p.short_description || '' }} />
 
           {sizeAttr && (
