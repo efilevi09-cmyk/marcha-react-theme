@@ -65,9 +65,12 @@ function marcha_seo_fallback_html() {
 			}
 			$html .= '<p>' . esc_html( wp_strip_all_tags( html_entity_decode( $product->get_price_html() ) ) ) . '</p>';
 			$html .= '<p>' . esc_html( $product->is_in_stock() ? 'במלאי' : 'אזל מהמלאי' ) . '</p>';
-			$desc  = wp_strip_all_tags( $product->get_short_description() . ' ' . $product->get_description() );
-			if ( trim( $desc ) ) {
-				$html .= '<p>' . esc_html( trim( $desc ) ) . '</p>';
+			// Keep the description's own markup: its headings give the page structure and its
+			// links are real internal links. Flattening it to one escaped paragraph hid both
+			// from any crawler that reads the raw HTML without running JavaScript.
+			$desc = trim( $product->get_short_description() . "\n\n" . $product->get_description() );
+			if ( $desc ) {
+				$html .= wp_kses_post( wpautop( $desc ) );
 			}
 			foreach ( $product->get_attributes() as $attr ) {
 				if ( $attr instanceof WC_Product_Attribute && $attr->get_visible() ) {
