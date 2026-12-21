@@ -217,6 +217,7 @@ require_once get_template_directory() . '/inc/media.php';
 require_once get_template_directory() . '/inc/emails.php';
 require_once get_template_directory() . '/inc/review-request.php';
 require_once get_template_directory() . '/inc/analytics.php';
+require_once get_template_directory() . '/inc/flash-sale.php';
 
 /**
  * WP Rocket: never minify/combine/delay the app bundle. It is already minified and versioned,

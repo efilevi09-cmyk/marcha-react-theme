@@ -1,0 +1,162 @@
+/**
+ * Marcha – 48 hour boots sale.
+ *
+ * Hung on classes the theme already renders, so React never has to cooperate and nothing
+ * here can be undone by a re-render. Orange is the shop's own sale colour, the same one the
+ * announcement bar and the 3-for-300 badge use.
+ */
+
+/* ============ the burst on the hero ============
+   .showcase is position:relative with both pseudo-elements free, so the star is drawn with
+   them: one square straight, one turned 45deg. The text rides the straight one, which keeps
+   it upright. */
+
+.showcase::before,
+.showcase::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  width: clamp(96px, 13vw, 158px);
+  aspect-ratio: 1;
+  background: #f58220;
+  border-radius: 14%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+}
+
+.showcase::before { transform: rotate(45deg); }
+
+.showcase::after {
+  content: "10%-\A 48 שעות";
+  white-space: pre;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  font-family: "ploni", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, 1.5vw, 18px);
+  line-height: 1.9;
+  filter: none;
+}
+
+@media (min-width: 768px) {
+  .showcase::before,
+  .showcase::after { inset-block-start: 26px; inset-inline-start: 26px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase::before,
+  .showcase::after { animation: mfs-pulse 2.6s ease-in-out infinite; }
+  @keyframes mfs-pulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.055; }
+  }
+  /* The rotated half keeps its angle while it breathes. */
+  .showcase::before { rotate: 45deg; transform: none; }
+}
+
+/* ============ the badge on a product card ============
+   :has() marks exactly the cards whose price carries a struck-through original, which is
+   precisely what WooCommerce is discounting. No product ids to keep in step, and the badge
+   leaves on its own the moment the sale price does.
+
+   Boots sit outside the 3-for-300 bundle, so the theme leaves their badge slot empty and
+   there is nothing to collide with. */
+
+.pcard:has(.pcard__price s) .pcard__link::before {
+  content: "10%- · 48 שעות";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12px;
+  z-index: 2;
+  background: #f58220;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 3px 10px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .pcard:has(.pcard__price s) .pcard__link::before { font-size: 12px; padding: 2px 8px; }
+}
+
+/* ============ the countdown block on a product page ============
+   The only piece that needs script, because a clock cannot be drawn in CSS. */
+
+.mfs-sale {
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid #f58220;
+  border-radius: 10px;
+  background: #fff8f2;
+  font-family: "ploni", system-ui, sans-serif;
+}
+
+.mfs-sale__head {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  color: #000;
+  font-size: 16px;
+}
+
+.mfs-sale__tag {
+  background: #f58220;
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+
+.mfs-sale__note { font-weight: 400; color: #333; }
+
+.mfs-sale__timer {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  color: #333;
+}
+
+.mfs-sale__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.mfs-sale__clock b {
+  background: #000;
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 6px;
+  min-width: 2.2ch;
+  text-align: center;
+  font-size: 1.1em;
+  line-height: 1.3;
+}
+
+.mfs-sale__clock i { font-style: normal; opacity: .55; }
+
+.mfs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
