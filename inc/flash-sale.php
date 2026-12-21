@@ -67,6 +67,85 @@ add_action(
 	20
 );
 
+/* ---------------------------------------------------------------------------
+ * Ending the sale.
+ *
+ * WooCommerce's own scheduled-sales job runs once a day, so a sale window set to end at
+ * nine in the morning would in practice keep charging the sale price until the small hours
+ * of the next day. The countdown on the page would have reached zero hours earlier, and the
+ * shop would be quietly contradicting it.
+ *
+ * So the prices are put back by a single event booked for the exact minute. It runs on the
+ * server, with nobody watching and no browser open. The sale window stored on each variation
+ * stays as a second line of defence: if this event never fires, WooCommerce ends the sale on
+ * its own a little later rather than never.
+ * ------------------------------------------------------------------------ */
+
+const MARCHA_FLASH_SALE_HOOK = 'marcha_flash_sale_end';
+
+add_action(
+	'init',
+	function () {
+		if ( ! marcha_flash_sale_is_on() ) {
+			return;
+		}
+		if ( ! wp_next_scheduled( MARCHA_FLASH_SALE_HOOK ) ) {
+			wp_schedule_single_event( strtotime( MARCHA_FLASH_SALE_ENDS ), MARCHA_FLASH_SALE_HOOK );
+		}
+	}
+);
+
+/**
+ * Put the boots back to full price.
+ *
+ * Only clears a sale price that is the one this sale set. A price somebody changed by hand
+ * in the meantime is left exactly as they left it, so this can never undo a decision it does
+ * not know about.
+ */
+add_action(
+	MARCHA_FLASH_SALE_HOOK,
+	function () {
+		if ( ! function_exists( 'wc_get_products' ) ) {
+			return;
+		}
+
+		$sale     = marcha_flash_sale();
+		$expected = (string) $sale['now'];
+		$restored = 0;
+
+		$products = wc_get_products(
+			array(
+				'status'   => 'publish',
+				'limit'    => -1,
+				'category' => array( 'boots', 'winter' ),
+				'return'   => 'objects',
+			)
+		);
+
+		foreach ( $products as $product ) {
+			$children = $product->is_type( 'variable' ) ? $product->get_children() : array( $product->get_id() );
+
+			foreach ( $children as $child_id ) {
+				$child = wc_get_product( $child_id );
+				if ( ! $child || $expected !== (string) $child->get_sale_price( 'edit' ) ) {
+					continue; // Not ours to undo.
+				}
+				$child->set_sale_price( '' );
+				$child->set_date_on_sale_from( null );
+				$child->set_date_on_sale_to( null );
+				$child->save();
+				$restored++;
+			}
+		}
+
+		if ( function_exists( 'wc_delete_product_transients' ) ) {
+			wc_delete_product_transients();
+		}
+
+		do_action( 'marcha_flash_sale_ended', $restored );
+	}
+);
+
 /**
  * WP Rocket must not touch this script: it is tiny, it has to run on the first paint so the
  * clock is not blank, and delaying it would leave the block missing until the first scroll.
