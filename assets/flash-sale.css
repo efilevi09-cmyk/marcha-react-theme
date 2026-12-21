@@ -6,56 +6,95 @@
  * announcement bar and the 3-for-300 badge use.
  */
 
-/* ============ the burst on the hero ============
-   .showcase is position:relative with both pseudo-elements free, so the star is drawn with
-   them: one square straight, one turned 45deg. The text rides the straight one, which keeps
-   it upright. */
+/* ============ the ring on the boots slide ============
+   It belongs to one slide, not to the slider, so it travels with that slide and is simply
+   not on screen while the flats are showing. Mint rather than the shop's sale orange: the
+   announcement bar and the 3-for-300 badge are already orange, and a sale needs to read as
+   its own thing rather than as more of the same.
 
-.showcase::before,
-.showcase::after {
-  content: "";
+   Placed on the side away from the text panel so it never sits on the slide's own words. */
+
+/* Sits above the middle rather than on it: the shop's own "top boots" card floats into the
+   bottom-left of this slide, and a ring centred on the height lands straight on it. */
+.mfs-ring {
   position: absolute;
   z-index: 4;
-  inset-block-start: 16px;
-  inset-inline-start: 16px;
-  width: clamp(96px, 13vw, 158px);
+  inset-block-start: 34%;
+  inset-inline-end: clamp(14px, 8vw, 150px);
+  translate: 0 -50%;
+  width: clamp(124px, 17vw, 208px);
   aspect-ratio: 1;
-  background: #f58220;
-  border-radius: 14%;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
-}
-
-.showcase::before { transform: rotate(45deg); }
-
-.showcase::after {
-  content: "10%-\A 48 שעות";
-  white-space: pre;
+  border-radius: 50%;
+  background: #03ffc3;
+  color: #000;
   display: grid;
   place-content: center;
+  justify-items: center;
+  gap: 1px;
+  /* Not a percentage: percentage padding resolves against the containing block's width,
+     which here is the whole slide, so 11% would add some 200px a side and blow the circle
+     up to a third of the banner. */
+  padding: clamp(12px, 1.4vw, 20px);
+  box-sizing: border-box;
   text-align: center;
-  color: #fff;
   font-family: "ploni", system-ui, sans-serif;
+  line-height: 1.05;
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+
+.mfs-ring__pct {
+  font-size: clamp(27px, 3.6vw, 44px);
   font-weight: 700;
-  font-size: clamp(13px, 1.5vw, 18px);
-  line-height: 1.9;
-  filter: none;
+  letter-spacing: -.02em;
 }
 
-@media (min-width: 768px) {
-  .showcase::before,
-  .showcase::after { inset-block-start: 26px; inset-inline-start: 26px; }
+.mfs-ring__what {
+  font-size: clamp(11px, 1.12vw, 15px);
+  font-weight: 700;
 }
 
+.mfs-ring__clock {
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: clamp(10px, 1vw, 13px);
+}
+
+.mfs-ring__clock b {
+  background: #000;
+  color: #03ffc3;
+  padding: 2px 4px;
+  border-radius: 4px;
+  min-width: 2.1ch;
+  text-align: center;
+}
+
+.mfs-ring__clock i { font-style: normal; opacity: .5; }
+
+/* The breath touches `scale` only. `translate` carries the centring, and the two are
+   separate properties, so the animation leaves the position alone: a keyframe that set
+   both would drag the ring off the top of the slide wherever the centring is turned off. */
 @media (prefers-reduced-motion: no-preference) {
-  .showcase::before,
-  .showcase::after { animation: mfs-pulse 2.6s ease-in-out infinite; }
+  .mfs-ring { animation: mfs-pulse 2.6s ease-in-out infinite; }
   @keyframes mfs-pulse {
     0%, 100% { scale: 1; }
-    50% { scale: 1.055; }
+    50% { scale: 1.045; }
   }
-  /* The rotated half keeps its angle while it breathes. */
-  .showcase::before { rotate: 45deg; transform: none; }
+}
+
+/* On a phone the slide is tall and the art fills it, so the ring sits high and small
+   rather than over the middle of the picture. */
+@media (max-width: 767px) {
+  .mfs-ring {
+    inset-block-start: 16px;
+    inset-inline-end: 16px;
+    translate: none;
+    width: 122px;
+  }
 }
 
 /* ============ the badge on a product card ============
