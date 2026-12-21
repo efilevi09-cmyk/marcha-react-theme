@@ -113,6 +113,39 @@
     return box;
   }
 
+  /* ---------- opening on the boots slide ---------- */
+
+  /* One slider gets moved once. A WeakSet rather than a plain flag because the app can
+     unmount the home page and build a fresh slider when the shopper comes back, and that
+     new one deserves the same opening slide. */
+  var opened = (typeof WeakSet === 'function') ? new WeakSet() : null;
+
+  /**
+   * Start the hero on the boots while the sale runs.
+   *
+   * Done by pressing the slider's own dot, so the component moves itself and keeps its
+   * state: writing the transform by hand would be undone the moment React rendered again.
+   * The track carries no transition in this build, so the slide is simply there on arrival
+   * rather than sliding past the shopper.
+   */
+  function openOnBoots(slide) {
+    var track = slide.parentElement;
+    var box = slide.closest('.showcase');
+    if (!box || !track || !opened || opened.has(box)) return;
+
+    var slides = track.children;
+    var index = -1;
+    for (var i = 0; i < slides.length; i++) {
+      if (slides[i] === slide) { index = i; break; }
+    }
+    var dots = box.querySelectorAll('.showcase__dots button');
+    if (index < 0 || !dots.length) return; // a single slide has no dots and needs no help
+
+    opened.add(box);
+    if (!dots[index] || dots[index].getAttribute('aria-selected') === 'true') return;
+    dots[index].click();
+  }
+
   /* ---------- keeping both in place ---------- */
 
   var observer = null;
@@ -136,6 +169,7 @@
       if (!ring) ring = buildRing();
       if (ring.parentElement !== slide) slide.appendChild(ring);
       paint(ring, RING + '__clock');
+      openOnBoots(slide);
     }
 
     // Product page: right after the price, and only when that price shows a discount.
