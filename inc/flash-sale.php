@@ -30,7 +30,11 @@ function marcha_flash_sale() {
 		'marcha_flash_sale',
 		array(
 			'endsAt' => (int) strtotime( MARCHA_FLASH_SALE_ENDS ) * 1000,
-			'badge'  => '10%-',
+			// One phrase for the flat places, and its two parts for the ring, where the
+			// number is set large and the word that introduces it small beside it.
+			'badge'  => 'מבצע 10%',
+			'kicker' => 'מבצע',
+			'pct'    => '10%',
 			'was'    => 169,
 			'now'    => 152,
 		)

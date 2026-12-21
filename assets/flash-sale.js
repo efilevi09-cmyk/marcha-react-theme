@@ -73,10 +73,11 @@
     el.className = RING;
     el.setAttribute('role', 'timer');
     el.innerHTML =
-      '<span class="' + RING + '__pct"></span>' +
+      '<span class="' + RING + '__pct"><i></i><b></b></span>' +
       '<span class="' + RING + '__what">על כל המגפיים</span>' +
       clockMarkup(RING + '__clock');
-    el.querySelector('.' + RING + '__pct').textContent = CFG.badge || '10%-';
+    el.querySelector('.' + RING + '__pct i').textContent = CFG.kicker || 'מבצע';
+    el.querySelector('.' + RING + '__pct b').textContent = CFG.pct || '10%';
     return el;
   }
 
@@ -93,7 +94,7 @@
       '<span class="' + STRIP + '__long">נגמר בעוד</span>' +
       clockMarkup(STRIP + '__clock') +
       '<span class="' + STRIP + '__go">לצפייה</span>';
-    a.querySelector('.' + STRIP + '__pct').textContent = CFG.badge || '10%-';
+    a.querySelector('.' + STRIP + '__pct').textContent = CFG.badge || 'מבצע 10%';
     return a;
   }
 
@@ -113,9 +114,9 @@
     head.className = SALE + '__head';
     head.innerHTML =
       '<span class="' + SALE + '__tag"></span>' +
-      '<span>מבצע 48 שעות</span>' +
+      '<span>48 שעות בלבד</span>' +
       '<span class="' + SALE + '__note"></span>';
-    head.querySelector('.' + SALE + '__tag').textContent = CFG.badge || '10%-';
+    head.querySelector('.' + SALE + '__tag').textContent = CFG.badge || 'מבצע 10%';
     head.querySelector('.' + SALE + '__note').textContent = CFG.now + ' ₪ במקום ' + CFG.was + ' ₪';
 
     var timer = document.createElement('p');

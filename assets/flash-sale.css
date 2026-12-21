@@ -43,11 +43,18 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
 
+/* "מבצע" small beside the number rather than above it: one line keeps the phrase whole
+   and leaves the figure the largest thing in the circle. */
 .mfs-ring__pct {
-  font-size: clamp(27px, 3.6vw, 44px);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
   font-weight: 700;
   letter-spacing: -.02em;
 }
+
+.mfs-ring__pct i { font-style: normal; font-size: clamp(12px, 1.3vw, 17px); }
+.mfs-ring__pct b { font-size: clamp(25px, 3.3vw, 41px); }
 
 .mfs-ring__what {
   font-size: clamp(11px, 1.12vw, 15px);
@@ -167,7 +174,7 @@
    there is nothing to collide with. */
 
 .pcard:has(.pcard__price s) .pcard__link::before {
-  content: "10%- · 48 שעות";
+  content: "מבצע 10% · 48 שעות";
   position: absolute;
   inset-inline-start: 0;
   top: 12px;
