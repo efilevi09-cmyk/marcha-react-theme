@@ -6,6 +6,8 @@ import { useCart } from '../lib/CartContext.jsx';
 import { BUNDLE, primaryCat } from '../lib/config.js';
 import { money } from '../lib/format.js';
 import ProductCard, { Sold } from '../components/ProductCard.jsx';
+import SaleTimer from '../components/SaleTimer.jsx';
+import { SALE, saleOn } from '../lib/sale.js';
 import { Stars, ReviewList, ReviewForm } from '../components/Reviews.jsx';
 import { ShareIcon, TruckIcon, ReturnIcon, ShieldIcon, CardIcon, ChatIcon, ZoomIcon, WhatsAppIcon, BasketIcon } from '../components/Icons.jsx';
 import '../styles/product.css';
@@ -184,6 +186,18 @@ export default function Product() {
           </p>
           <Sold n={p.extensions?.marcha?.sold} />
           <p className="product__price">{onSale && <s>{money(shown.regular_price, shown)}</s>} <strong>{unitPrice}</strong></p>
+          {/* The flash sale block. Scoped to products outside the 3-for-300 bundle, which is the
+              boots, so a flat discounted for another reason never borrows this deadline. */}
+          {!inBundle && onSale && saleOn() && (
+            <div className="product__sale">
+              <p className="product__sale-head">
+                <span className="product__sale-tag">{SALE.badge}</span>
+                <span>מבצע 48 שעות</span>
+                <span className="product__sale-note">{SALE.now} ₪ במקום {SALE.was} ₪</span>
+              </p>
+              <SaleTimer label="המחיר חוזר בעוד" tone="light" compact />
+            </div>
+          )}
           <div className="product__desc" dangerouslySetInnerHTML={{ __html: p.short_description || '' }} />
 
           {sizeAttr && (

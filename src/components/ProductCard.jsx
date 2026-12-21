@@ -3,6 +3,7 @@ import { useCart } from '../lib/CartContext.jsx';
 import { Link } from 'react-router-dom';
 import { money } from '../lib/format.js';
 import { BUNDLE } from '../lib/config.js';
+import { SALE, saleOn } from '../lib/sale.js';
 import { BasketIcon } from './Icons.jsx';
 
 const toPath = (url) => { try { return new URL(url).pathname; } catch (e) { return url; } };
@@ -73,7 +74,11 @@ export default function ProductCard({ p }) {
   return (
     <article className="pcard">
       <Link to={path} className="pcard__link">
-        {p.extensions?.marcha?.bundle !== false && <span className="pcard__badge">{BUNDLE.badge}</span>}
+        {/* The badge slot holds one offer. Boots are out of the 3-for-300 bundle, so while the
+            flash sale runs they use the slot for their own discount instead of leaving it empty. */}
+        {p.extensions?.marcha?.bundle !== false
+          ? <span className="pcard__badge">{BUNDLE.badge}</span>
+          : p.on_sale && saleOn() && <span className="pcard__badge pcard__badge--sale"><b>{SALE.badge}</b><span>48 שעות</span></span>}
         {img && <img src={img.src} srcSet={img.srcset} sizes="(min-width:1025px) 25vw, 50vw" alt={img.alt || p.name} loading="lazy" />}
         <h3 dangerouslySetInnerHTML={{ __html: p.name }} />
         <Sold n={p.extensions?.marcha?.sold} reserve />

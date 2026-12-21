@@ -1,0 +1,171 @@
+/**
+ * The 48 hour boots sale: hero slide, card badge and the countdown.
+ *
+ * Orange is the shop's existing sale colour (--c-orange, the same one the announcement bar
+ * and the 3-for-300 badge use), so the sale reads as part of the brand rather than as a
+ * sticker from somewhere else. Everything here disappears on its own when the sale ends,
+ * because the components stop rendering: no stale styles are left pinned to the page.
+ */
+
+/* ---------- countdown ---------- */
+
+.saletimer {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: clamp(15px, 1.2vw, 18px);
+}
+
+.saletimer__label { opacity: .9; }
+
+.saletimer__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.saletimer__clock b {
+  background: #000;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  min-width: 2.2ch;
+  text-align: center;
+  font-size: 1.15em;
+  line-height: 1.25;
+}
+
+.saletimer__clock i { font-style: normal; opacity: .6; }
+
+/* On the dark hero the digits invert, so they stay the brightest thing in the block. */
+.saletimer--dark .saletimer__clock b { background: #fff; color: #000; }
+.saletimer--dark .saletimer__label { color: #fff; }
+
+.saletimer--compact { font-size: 15px; gap: 8px; }
+.saletimer--compact .saletimer__clock b { padding: 3px 6px; font-size: 1em; }
+
+/* ---------- the flash on the hero slide ---------- */
+
+.showcase__item--flash .showcase__text { background: #111; }
+
+/* The burst sits over the picture, away from the text column. It is one element with two
+   rotated squares behind it, which gives the eight point star without an image file. */
+.flashburst {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  width: clamp(104px, 15vw, 168px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+}
+
+.flashburst::before,
+.flashburst::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-orange);
+  border-radius: 14%;
+}
+
+.flashburst::after { transform: rotate(45deg); }
+
+.flashburst > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  line-height: 1;
+}
+
+.flashburst__pct {
+  font-size: clamp(30px, 4.6vw, 50px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.flashburst__note {
+  font-size: clamp(11px, 1.2vw, 15px);
+  font-weight: 700;
+  opacity: .95;
+}
+
+@media (min-width: 768px) {
+  .flashburst { inset-block-start: 24px; inset-inline-end: 24px; }
+}
+
+/* A quiet pulse: enough to catch the eye on arrival, not enough to nag. */
+@media (prefers-reduced-motion: no-preference) {
+  .flashburst { animation: flashpulse 2.6s ease-in-out infinite; }
+  @keyframes flashpulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.055); }
+  }
+}
+
+/* ---------- card badge ---------- */
+
+/* Boots carry no 3-for-300 badge, so this slot is free on exactly the products on sale.
+   The selector carries the same weight as the seasonal dress in hanukkah.css, which paints
+   every badge gold and lights candles on it; a sale badge has to stay the shop's own orange,
+   so that dress is undone here rather than left to win on specificity. */
+article.pcard .pcard__badge.pcard__badge--sale {
+  background: var(--c-orange);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-block: 3px;
+  padding-inline: 10px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+  overflow: visible;
+}
+
+article.pcard .pcard__badge.pcard__badge--sale::before,
+article.pcard .pcard__badge.pcard__badge--sale::after { content: none; display: none; }
+
+.pcard__badge--sale b { font-size: 1.15em; }
+.pcard__badge--sale span { font-size: .8em; font-weight: 400; opacity: .95; }
+
+/* ---------- product page ---------- */
+
+.product__sale {
+  margin: 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--c-orange);
+  border-radius: 10px;
+  background: #fff8f2;
+}
+
+.product__sale-head {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 700;
+  color: #000;
+}
+
+.product__sale-tag {
+  background: var(--c-orange);
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+
+.product__sale-note { font-weight: 400; color: var(--c-text); }

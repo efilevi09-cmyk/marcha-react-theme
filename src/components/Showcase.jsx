@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import SaleTimer from './SaleTimer.jsx';
+import { SALE } from '../lib/sale.js';
 
 const DELAY = 6000;
 
@@ -52,7 +54,15 @@ export default function Showcase({ slides, up }) {
       <div className="showcase__viewport" dir="ltr" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}>
         <div className="showcase__track" style={{ transform: `translateX(${-i * 100}%)` }}>
           {slides.map((b, k) => (
-            <article key={b.slug} dir="rtl" style={{ '--bg': `url(${up(b.img)})` }} className={`showcase__item showcase__item--${b.side}`} role="group" aria-roledescription="slide" aria-label={`${k + 1} מתוך ${n}`} aria-hidden={k !== i}>
+            <article key={b.slug} dir="rtl" style={{ '--bg': `url(${up(b.img)})` }} className={`showcase__item showcase__item--${b.side}${b.flash ? ' showcase__item--flash' : ''}`} role="group" aria-roledescription="slide" aria-label={`${k + 1} מתוך ${n}`} aria-hidden={k !== i}>
+              {b.flash && (
+                <span className="flashburst" aria-hidden="true">
+                  <span>
+                    <b className="flashburst__pct">{SALE.badge}</b>
+                    <b className="flashburst__note">48 שעות</b>
+                  </span>
+                </span>
+              )}
               <picture>
                 <source media="(max-width: 767px)" srcSet={up(b.imgM)} width="928" height="1300" />
                 <img src={up(b.img)} alt={b.alt} width="1584" height="672" decoding="async" loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} draggable="false" />
@@ -61,6 +71,7 @@ export default function Showcase({ slides, up }) {
                 <h2>{b.title}</h2>
                 <p className="showcase__eyebrow" aria-hidden="true">{b.eyebrow}</p>
                 <p>{b.text}</p>
+                {b.flash && <SaleTimer label="נגמר בעוד" tone="dark" />}
                 <Link className="btn btn--black" to={b.to} tabIndex={k === i ? 0 : -1}>{b.cta}</Link>
               </div>
             </article>

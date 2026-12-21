@@ -5,9 +5,23 @@ import ColorCollections from '../components/ColorCollections.jsx';
 import ProductSection from '../components/ProductSection.jsx';
 import BootsPop from '../components/BootsPop.jsx';
 import { ReviewList } from '../components/Reviews.jsx';
+import { SALE, saleOn } from '../lib/sale.js';
 import '../styles/home.css';
 
 const up = (path) => encodeURI(`${window.MARCHA?.uploadsUrl || ''}/${path}`);
+/**
+ * The 48 hour sale takes the first slide while it runs, and the hero goes back to its
+ * usual two the moment it ends. It reuses the boots photograph the second slide already
+ * shows, so arriving at the home page costs no extra image.
+ */
+const FLASH = {
+  slug: 'flash', side: 'right', flash: true,
+  img: '2026/10/marcha-hero-boots2-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg',
+  alt: 'שתי נשים בפריז בגשם נועלות מגפי גומי קצרים של מרשה בלרינה במבצע',
+  eyebrow: '48 heures', title: '10%- על כל המגפיים',
+  text: `כל שלושת הדגמים ב-${SALE.now} ₪ במקום ${SALE.was} ₪. המבצע נגמר ביום רביעי בבוקר.`,
+  cta: 'למגפיים במבצע', to: SALE.to,
+};
 const SHOWCASE = [
   { slug: 'flats', side: 'right', img: '2026/12/marcha-hero-paris-group-wide.jpg', imgM: '2026/12/marcha-hero-paris-group-tall.jpg', alt: 'שלוש נשים וילדה הולכות יחד ברחוב פריזאי מרוצף אבן לצד בית קפה, נועלות נעלי בובה שטוחות של מרשה בלרינה בצהוב, כסף, אדום ובורדו', eyebrow: 'La Ballerine d’hiver', title: 'פריז גם בחורף', text: 'נעלי בובה שטוחות לחלוטין, בכל צבע. שלוש ב300 ₪, מידות 22 עד 43, בלי עקב ובלי פלטפורמה.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
   { slug: 'boots', side: 'right', img: '2026/11/marcha-hero-boots3-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'רחוב פריזאי בגשם בשעת בין ערביים, אישה במעיל טרנץ׳ הולכת על אבני מדרכה רטובות ונועלת מגפי צ׳לסי שחורים קצרים', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/winter/boots/' },
@@ -47,7 +61,7 @@ export default function Home() {
   return (
     <>
       <h1 className="sr-only">מרשה בלרינה – נעלי בובה ובלרינה</h1>
-      <Showcase slides={SHOWCASE} up={up} />
+      <Showcase slides={saleOn() ? [FLASH, ...SHOWCASE] : SHOWCASE} up={up} />
       <BootsPop categoryId={bootsId} />
       <ProductSection id="hot-title" title="הכי חם" script="Nos iconiques" orderby="popularity" terms={terms} pattern={PATTERN} />
       <section className="block container">
