@@ -97,6 +97,67 @@
   }
 }
 
+/* ============ the strip at the top of the header ============
+   Above the shop's standing 3-for-300 line, in the sale's mint rather than that line's
+   orange, so the two read as two offers and not as one long orange band. The header is
+   sticky, so the clock stays on screen the whole way down the page. */
+
+.mfs-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  background: #03ffc3;
+  color: #000;
+  font-family: "ploni", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  text-decoration: none;
+  text-align: center;
+}
+
+.mfs-strip:hover { background: #00e6b0; }
+
+.mfs-strip__pct {
+  background: #000;
+  color: #03ffc3;
+  border-radius: 6px;
+  padding: 1px 8px;
+}
+
+.mfs-strip__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mfs-strip__clock b {
+  background: #000;
+  color: #03ffc3;
+  padding: 2px 7px;
+  border-radius: 5px;
+  min-width: 2.3ch;
+  text-align: center;
+  font-size: 1.05em;
+}
+
+.mfs-strip__clock i { font-style: normal; opacity: .45; }
+
+.mfs-strip__go { text-decoration: underline; }
+
+/* The sale is the reason to look, so on a narrow screen the standing offer below gives way
+   rather than this one: the line keeps the discount and the clock, and drops the rest. */
+@media (max-width: 600px) {
+  .mfs-strip { font-size: 14px; gap: 7px; padding: 6px 10px; }
+  .mfs-strip__long,
+  .mfs-strip__go { display: none; }
+  .mfs-strip__clock b { padding: 2px 5px; }
+}
+
 /* ============ the badge on a product card ============
    :has() marks exactly the cards whose price carries a struck-through original, which is
    precisely what WooCommerce is discounting. No product ids to keep in step, and the badge

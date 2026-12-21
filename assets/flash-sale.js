@@ -24,7 +24,8 @@
 
   var RING = 'mfs-ring';
   var SALE = 'mfs-sale';
-  var MINE = '.' + RING + ', .' + SALE;
+  var STRIP = 'mfs-strip';
+  var MINE = '.' + RING + ', .' + SALE + ', .' + STRIP;
 
   var two = function (n) { return String(n).padStart(2, '0'); };
   var left = function () { return Math.max(0, CFG.endsAt - Date.now()); };
@@ -77,6 +78,23 @@
       clockMarkup(RING + '__clock');
     el.querySelector('.' + RING + '__pct').textContent = CFG.badge || '10%-';
     return el;
+  }
+
+  /* ---------- the strip at the top of the header ---------- */
+
+  function buildStrip() {
+    var a = document.createElement('a');
+    a.className = STRIP;
+    a.href = (window.MARCHA && window.MARCHA.siteUrl ? window.MARCHA.siteUrl.replace(/\/$/, '') : '') + '/product-category/boots/';
+    a.setAttribute('role', 'timer');
+    a.innerHTML =
+      '<span class="' + STRIP + '__pct"></span>' +
+      '<span>על כל המגפיים</span>' +
+      '<span class="' + STRIP + '__long">נגמר בעוד</span>' +
+      clockMarkup(STRIP + '__clock') +
+      '<span class="' + STRIP + '__go">לצפייה</span>';
+    a.querySelector('.' + STRIP + '__pct').textContent = CFG.badge || '10%-';
+    return a;
   }
 
   /* ---------- the block on a product page ---------- */
@@ -158,6 +176,17 @@
 
   function sync() {
     if (left() <= 0) { stop(); return; }
+
+    // Header: above the shop's standing offer line, on every page, and sticky with it.
+    var hdr = document.querySelector('.hdr');
+    var strip = document.querySelector('.' + STRIP);
+    if (!hdr) {
+      if (strip) strip.remove();
+    } else {
+      if (!strip) strip = buildStrip();
+      if (hdr.firstElementChild !== strip) hdr.insertBefore(strip, hdr.firstChild);
+      paint(strip, STRIP + '__clock');
+    }
 
     // Hero: inside the boots slide, so it is only ever on screen with it.
     var slide = bootsSlide();
