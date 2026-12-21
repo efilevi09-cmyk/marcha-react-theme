@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import * as api from '../lib/api.js';
-import { FacebookIcon, InstagramIcon } from './Icons.jsx';
+import { FacebookIcon, InstagramIcon, TikTokIcon } from './Icons.jsx';
 import '../styles/footer.css';
 
 const SITEMAP = [['דף בית', ''], ['אודות', 'אודות/'], ['החלפות והחזרות', 'החלפות-והחזרות/'], ['הצהרת נגישות', 'הצהרת-נגישות/'], ['ווישליסט', 'ווישליסט/'], ['מדיניות פרטיות', 'privacy-policy/'], ['שאלות נפוצות', 'שאלות-נפוצות/'], ['צרי קשר', 'צרי-קשר/']];
 /** Buying guides: long-form pages that answer the questions shoppers ask before ordering. */
+const COLOURS = [['נעלי בובה שחורות', 'product-category/נעלי-בובה-שחורות/'], ['נעלי בובה חומות', 'product-category/נעלי-בובה-חומות/'], ['נעלי בובה אדומות', 'product-category/נעלי-בובה-אדומות/'], ['נעלי בובה לבנות', 'product-category/נעלי-בובה-לבנות/']];
 const GUIDES = [['מדריך מידות', 'מדריך-מידות/'], ['איך לבחור נעלי בובה', 'איך-לבחור-נעלי-בובה/'], ['נעלי כלה שטוחות', 'נעלי-כלה-שטוחות/'], ['נעלי בובה לילדות', 'נעלי-בובה-לילדות/']];
 
 /** Instagram strip: 4x2 square grid of the latest posts (thumbnails served from our own media library). */
@@ -39,12 +40,17 @@ export default function Footer() {
       <div className="container ftr__grid">
         <section><h2>מפת האתר</h2><ul>{SITEMAP.map(([l, h]) => <li key={h}><a href={base + h}>{l}</a></li>)}</ul></section>
         <section><h2>קטגוריות</h2><ul>
-          <li><a href={base + 'product-category/balarina-a/'}>בלרינה עגול לנשים וילדות</a><small> מידות - 22-43</small></li>
-          <li><a href={base + 'product-category/בלרינה-שפיץ/'}>בלרינה שפיץ לנשים</a><small> מידות - 35-43</small></li>
+          <li><a href={base + 'product-category/balarina-a/'}>נעלי בובה לנשים ולילדות</a><small> מידות 22 עד 43</small></li>
+          <li><a href={base + 'product-category/בלרינה-שפיץ/'}>נעלי בובה שפיץ לנשים</a><small> מידות 35 עד 43</small></li>
+          <li><a href={base + 'product-category/winter/boots/'}>מגפי גומי לנשים</a><small> מידות 30 עד 41</small></li>
         </ul></section>
+        {/* Colour collections, linked from every page: these pages rank for their own colour
+            terms only when something points at them, and the footer is the one place that
+            points from the whole site. */}
+        <section><h2>נעלי בובה לפי צבע</h2><ul>{COLOURS.map(([l, h]) => <li key={h}><a href={base + h}>{l}</a></li>)}</ul></section>
         <section><h2>מדריכים</h2><ul>{GUIDES.map(([l, h]) => <li key={h}><a href={base + h}>{l}</a></li>)}</ul></section>
-        <section><h2>הסניף שלנו</h2><ul><li>סניף ירושלים – קניון רב שפע</li></ul></section>
-        <section><h2>עקבי אחרינו</h2><p className="ftr__social"><a href="https://www.facebook.com/MarchaBallerina.Israel/" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><FacebookIcon /></a><a href="https://www.instagram.com/marchaballerina/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><InstagramIcon /></a></p><p>תשלום מאובטח באשראי ובביט</p><p>שירות אישי ינתן באהבה <a href="https://api.whatsapp.com/send?phone=0559296934" target="_blank" rel="noopener noreferrer">בווצאפ</a></p></section>
+        <section><h2>הסניף שלנו</h2><ul><li>סניף ירושלים, קניון רב שפע</li></ul></section>
+        <section><h2>עקבי אחרינו</h2><p className="ftr__social"><a href="https://www.facebook.com/MarchaBallerina.Israel/" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><FacebookIcon /></a><a href="https://www.instagram.com/marchaballerina/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><InstagramIcon /></a><a href="https://www.tiktok.com/@marcha.ballerina" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><TikTokIcon /></a></p><p>תשלום מאובטח באשראי ובביט</p><p>שירות אישי ינתן באהבה <a href="https://api.whatsapp.com/send?phone=0559296934" target="_blank" rel="noopener noreferrer">בווצאפ</a></p></section>
       </div>
       <p className="ftr__credit">אפיון עיצוב ופיתוח אפרת אסולין</p>
     </footer>

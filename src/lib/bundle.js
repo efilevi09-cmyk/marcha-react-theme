@@ -8,13 +8,13 @@ export function bundleProgress(count) {
   return { count, remaining, unlocked, pct: Math.round(((inGroup === 0 && count > 0 ? BUNDLE.qty : inGroup) / BUNDLE.qty) * 100) };
 }
 
-export const pairsWord = (n) => (n === 1 ? 'זוג נעליים' : `${n} זוגות נעליים`);
+export const pairsWord = (n) => (n === 1 ? 'זוג נעלי בובה' : `${n} זוגות נעלי בובה`);
 
 export function bundleMessage(count) {
   const { remaining, unlocked } = bundleProgress(count);
-  if (count > 0 && remaining === 0) return { done: true, text: `מעולה! ${BUNDLE.qty} נעליים ב-${BUNDLE.total} ₪ נוספו לעגלה 🎉` };
-  if (count === 0) return { done: false, text: `קונה ${BUNDLE.qty} נעליים? משלמת רק ${BUNDLE.total} ₪` };
-  return { done: false, text: `הוסיפי עוד ${pairsWord(remaining)} וקבלי ${BUNDLE.qty} נעליים ב-${BUNDLE.total} ₪`, unlocked };
+  if (count > 0 && remaining === 0) return { done: true, text: `מעולה! ${BUNDLE.qty} נעלי בובה ב-${BUNDLE.total} ₪ נוספו לעגלה 🎉` };
+  if (count === 0) return { done: false, text: `קונה ${BUNDLE.qty} נעלי בובה? משלמת רק ${BUNDLE.total} ₪` };
+  return { done: false, text: `הוסיפי עוד ${pairsWord(remaining)} וקבלי ${BUNDLE.qty} נעלי בובה ב-${BUNDLE.total} ₪`, unlocked };
 }
 
 /**

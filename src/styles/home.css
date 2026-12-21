@@ -140,3 +140,6 @@
   .showcase__text p:not(.showcase__eyebrow){max-width:26ch;font-size:16px;line-height:1.5;opacity:.9}
   .showcase__text .btn{margin-top:12px;min-width:180px}
 }
+
+/* "All boots" link under the boots row on the home page. */
+.block__cta { margin: 22px 0 0; text-align: center; }

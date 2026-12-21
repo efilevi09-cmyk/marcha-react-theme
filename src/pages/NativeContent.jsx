@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useCart } from '../lib/CartContext.jsx';
 import BundleBar from '../components/BundleBar.jsx';
-import { MailIcon, BoxIcon, TruckIcon, WhatsAppIcon } from '../components/Icons.jsx';
+import { MailIcon, BoxIcon, TruckIcon, WhatsAppIcon, TikTokIcon } from '../components/Icons.jsx';
 import '../styles/bundle.css';
 import '../styles/page.css';
 import '../styles/thankyou.css';
@@ -125,6 +125,27 @@ function NextSteps() {
   );
 }
 
+/**
+ * The ask, placed where it is cheapest to say yes: the shopper has just bought, and nothing
+ * else on the page competes for the click.
+ */
+function FollowTikTok() {
+  return (
+    <section className="container thanks-follow" aria-labelledby="thanks-follow-title">
+      <div className="thanks-follow__box">
+        <span className="thanks-follow__icon" aria-hidden="true"><TikTokIcon /></span>
+        <div>
+          <h2 id="thanks-follow-title">נשמח ממש שתשימי לנו עוקב בטיקטוק</h2>
+          <p>ותעזרי לעוד נשים ליהנות מהנעליים שלנו.</p>
+        </div>
+        <a className="btn btn--mint" href="https://www.tiktok.com/@marcha.ballerina" target="_blank" rel="noopener noreferrer">
+          <TikTokIcon /> לעקוב בטיקטוק
+        </a>
+      </div>
+    </section>
+  );
+}
+
 /** Declined payment: say what to do instead of leaving the shopper on a dead end. */
 function PaymentHelp() {
   return (
@@ -189,6 +210,7 @@ export default function NativeContent() {
         <div className={`page-body${page?.commerce ? ' page-body--commerce' : ''}`} ref={ref} dir={dir} />
       </div>
       {page?.thanks && <NextSteps key="next" />}
+      {page?.thanks && <FollowTikTok key="follow" />}
       {page?.failed && <PaymentHelp key="help" />}
       {page && !page.legal && (!page.commerce || page.thanks) && (
         <section key="cta" className="container pagecta" dir={dir}>

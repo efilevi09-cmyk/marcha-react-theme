@@ -343,3 +343,33 @@
 @media (max-width: 767px) {
   .thanks-help__box div .btn { width: 100%; }
 }
+
+/* --- the follow ask, right after the order ------------------------------- */
+.thanks-follow { margin-block: clamp(18px, 3vw, 28px); }
+.thanks-follow__box {
+  display: flex; align-items: center; gap: clamp(14px, 2.5vw, 22px);
+  padding: clamp(18px, 3vw, 26px) clamp(18px, 3.5vw, 30px);
+  background: #111; color: #fff; border-radius: 22px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .12);
+}
+.thanks-follow__box h2 { margin: 0 0 4px; font-size: clamp(18px, 2.3vw, 23px); line-height: 1.3; color: #fff; }
+.thanks-follow__box p { margin: 0; color: #d6d6d6; font-size: clamp(15px, 1.9vw, 17px); }
+.thanks-follow__box > div { flex: 1 1 auto; min-width: 0; }
+.thanks-follow__icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--c-mint, #03ffc3); color: #111; }
+.thanks-follow__icon svg { width: 28px; height: 28px; }
+.thanks-follow__box .btn {
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  /* The site-wide button rule paints every .btn black with !important, which would vanish
+     on this black card, so this one button states its colours just as loudly. */
+  background: var(--c-mint, #03ffc3) !important;
+  background-image: none !important;
+  color: #111 !important;
+  border-color: var(--c-mint, #03ffc3) !important;
+}
+.thanks-follow__box .btn:hover { background: #fff !important; border-color: #fff !important; }
+.thanks-follow__box .btn svg { width: 20px; height: 20px; }
+@media (max-width: 599px) {
+  .thanks-follow__box { flex-wrap: wrap; text-align: center; justify-content: center; }
+  .thanks-follow__box > div { flex-basis: 100%; }
+  .thanks-follow__box .btn { width: 100%; justify-content: center; }
+}

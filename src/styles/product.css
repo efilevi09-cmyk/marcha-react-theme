@@ -54,7 +54,25 @@
 .ptabs__panel{padding-block:20px;max-width:900px}
 .spec{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px}.spec dt{font-weight:700}.spec dd{margin:0}
 .product__related{padding-block:32px}
-.stickybuy{display:none}
+/* The sticky product bar: hidden until the buy block scrolls off, then it slides up and stays. */
+.stickybuy{
+  display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;
+  background:#fff;border-top:1px solid var(--c-border);
+  padding:10px var(--gutter);gap:14px;
+  justify-content:space-between;align-items:center;
+  font-size:18px;font-weight:700;
+  box-shadow:0 -6px 22px rgba(0,0,0,.12);
+  transform:translateY(115%);transition:transform .28s ease;
+  visibility:hidden;
+}
+.stickybuy.is-on{transform:none;visibility:visible}
+.stickybuy__info{display:flex;align-items:center;gap:12px;min-width:0}
+.stickybuy__thumb{width:46px;height:46px;object-fit:cover;border:1px solid var(--c-border);flex:none}
+.stickybuy__meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stickybuy__meta b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.stickybuy__meta span{font-size:18px;font-weight:800}
+.stickybuy .btn{padding:12px 28px;flex:none}
+@media (prefers-reduced-motion:reduce){.stickybuy{transition:none}}
 .lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}
 .lightbox img{max-width:min(96vw,1100px);max-height:92vh;object-fit:contain;background:#fff}
 .lightbox__close{position:absolute;top:12px;inset-inline-start:16px;background:none;border:0;color:#fff;font-size:44px;line-height:1}
@@ -69,9 +87,12 @@
   .product__buy .qty{justify-self:stretch;justify-content:center;min-height:50px}
   .product__buy .qty button{width:56px}
   .product__buy .btn{width:100%}
-  .stickybuy{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--c-border);padding:10px var(--gutter);justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
-  .stickybuy .btn{padding:12px 28px}
-  body{padding-bottom:70px}
+  /* On a phone the name would squeeze the price and the button, so the photo carries the identity. */
+  .stickybuy{padding:8px 12px;gap:10px}
+  .stickybuy__meta b{display:none}
+  .stickybuy__thumb{width:42px;height:42px}
+  .stickybuy .btn{padding:12px 22px}
+  body.is-product{padding-bottom:70px}
 }
 
 .skeleton__img{aspect-ratio:1;background:linear-gradient(90deg,#f2f2f2,#fafafa,#f2f2f2);background-size:200% 100%;animation:sk 1.2s linear infinite}

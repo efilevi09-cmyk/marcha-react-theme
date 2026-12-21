@@ -1,5 +1,5 @@
 /** Business rules shown in the UI. Actual discount is applied by WooCommerce (Discount Rules plugin). */
-export const BUNDLE = { qty: 3, total: 300, unit: 100, badge: '3 נעליים ב300 ₪', bar: '3 זוגות נעליים ב300 ₪' };
+export const BUNDLE = { qty: 3, total: 300, unit: 100, badge: '3 נעלי בובה ב300 ₪', bar: '3 זוגות נעלי בובה ב300 ₪' };
 
 export const COLOR_HEX = {
   חום: '#934000', שחור: '#000000', אדום: '#ff0000', זהב: '#d5b52c', ירוק: '#00852e', אפור: '#737373',

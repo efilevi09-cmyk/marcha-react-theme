@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import * as api from '../lib/api.js';
 import { CAT_ART, CAT_ART_FALLBACK, COLOR_HEX, SORTS } from '../lib/config.js';
 import ColorCollections from '../components/ColorCollections.jsx';
@@ -8,7 +8,19 @@ import '../styles/shop.css';
 
 export default function Category({ all = false }) {
   const { slug: rawSlug } = useParams();
-  const slug = rawSlug ? decodeURIComponent(rawSlug) : null;
+  const { pathname } = useLocation();
+  /**
+   * A category that sits under a parent has a nested address (/product-category/winter/boots/),
+   * and that nested one is its canonical. The route only captures the first segment, so the leaf
+   * is read off the path here: without this, the nested address opens the parent category.
+   */
+  const leaf = React.useMemo(() => {
+    const parts = pathname.split('/').filter(Boolean).filter((x) => x !== 'page' && !/^\d+$/.test(x));
+    const i = parts.indexOf('product-category');
+    if (i < 0 || parts.length <= i + 1) return null;
+    return parts[parts.length - 1];
+  }, [pathname]);
+  const slug = leaf ? decodeURIComponent(leaf) : (rawSlug ? decodeURIComponent(rawSlug) : null);
   const [cat, setCat] = useState(null);
   const [guide, setGuide] = useState('');
   const [terms, setTerms] = useState([]);

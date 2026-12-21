@@ -3,13 +3,14 @@ import { useCart } from '../lib/CartContext.jsx';
 import { money } from '../lib/format.js';
 import { BasketIcon, FacebookIcon, InstagramIcon, PhoneIcon, SearchIcon, StarIcon, TruckIcon } from './Icons.jsx';
 import Search from './Search.jsx';
+import HanukkahPromo from './HanukkahPromo.jsx';
 import '../styles/header.css';
 
 const USPS = [[StarIcon, '25,000+ לקוחות מרוצות'], [PhoneIcon, 'שירות מהיר'], [TruckIcon, 'משלוח מהיר עד הבית']];
 const MENU = [
-  { label: 'בלרינה עגול לנשים וילדות', href: 'product-category/balarina-a/' },
-  { label: 'בלרינה שפיץ', href: 'product-category/בלרינה-שפיץ/' },
-  { label: 'מגפיים', href: 'product-category/boots/' },
+  { label: 'נעלי בובה', href: 'product-category/balarina-a/' },
+  { label: 'נעלי בובה שפיץ', href: 'product-category/בלרינה-שפיץ/' },
+  { label: 'מגפיים', href: 'product-category/winter/boots/' },
   { label: 'אודות', href: 'אודות/' },
   { label: 'צרי קשר', href: 'צרי-קשר/' },
 ];
@@ -21,7 +22,7 @@ export default function Header() {
   const base = window.MARCHA?.siteUrl || '/';
   return (
     <header className="hdr">
-      <div className="hdr__promo">מבצע! 3 נעלי בובה ב300 ₪</div>
+      <HanukkahPromo />
       <ul className="hdr__usps">{USPS.map(([Icon, t]) => <li key={t}><Icon width={22} height={22} />{t}</li>)}</ul>
       <div className="hdr__bar container">
         <div className="hdr__side">

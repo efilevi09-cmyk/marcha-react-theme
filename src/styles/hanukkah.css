@@ -1,0 +1,107 @@
+/* Hanukkah dress for the offer strip. Yellow, lit candles, a countdown.
+   Everything is CSS: no images, no library, nothing that blocks the page. */
+
+.hanuk{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;
+  padding:7px 14px;
+  background:linear-gradient(90deg,#f5b014 0%,#ffd84d 38%,#ffe98a 50%,#ffd84d 62%,#f5b014 100%);
+  color:#15223f;font-weight:700;font-size:16px;line-height:1.3;
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);
+}
+
+/* The candles: they light one after another, right to left, then hold. */
+.hanuk__lights{display:flex;gap:7px;align-items:flex-end;direction:rtl}
+.hanuk__lights i{
+  width:7px;height:7px;border-radius:50%;background:#fff6cf;
+  box-shadow:0 0 0 0 rgba(255,255,255,.9);
+  opacity:.35;animation:hanuk-light 4.5s calc(var(--i) * .22s) infinite;
+}
+@keyframes hanuk-light{
+  0%,8%{opacity:.3;box-shadow:0 0 0 0 rgba(255,255,255,0)}
+  16%{opacity:1;box-shadow:0 0 10px 3px rgba(255,255,255,.95)}
+  60%{opacity:.95;box-shadow:0 0 7px 2px rgba(255,255,255,.7)}
+  100%{opacity:.3;box-shadow:0 0 0 0 rgba(255,255,255,0)}
+}
+
+.hanuk__text b{font-weight:800}
+.hanuk__text b::after{content:" ·";opacity:.5}
+
+.hanuk__timer{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.hanuk__label{font-weight:600;opacity:.75;font-size:14px}
+.hanuk__timer b{
+  background:rgba(21,34,63,.92);color:#ffe071;border-radius:6px;
+  padding:2px 8px;font-weight:800;font-variant-numeric:tabular-nums
+}
+.hanuk__clock{letter-spacing:.5px;direction:ltr;unicode-bidi:isolate}
+
+/* Sparks drifting across the strip, the quiet kind. */
+.hanuk__spark{position:absolute;inset:0;pointer-events:none}
+.hanuk__spark i{
+  position:absolute;top:50%;width:3px;height:3px;border-radius:50%;
+  background:#fff;opacity:0;animation:hanuk-spark 6s infinite
+}
+.hanuk__spark i:nth-child(1){right:18%;animation-delay:0s}
+.hanuk__spark i:nth-child(2){right:52%;animation-delay:2.1s}
+.hanuk__spark i:nth-child(3){right:81%;animation-delay:4.3s}
+@keyframes hanuk-spark{
+  0%{opacity:0;transform:translateY(6px) scale(.4)}
+  12%{opacity:1;transform:translateY(-4px) scale(1.4);box-shadow:0 0 8px 2px rgba(255,255,255,.9)}
+  26%{opacity:0;transform:translateY(-14px) scale(.3);box-shadow:none}
+  100%{opacity:0}
+}
+
+@media (max-width:767px){
+  .hanuk{font-size:13.5px;padding:6px 8px;gap:4px 10px}
+  .hanuk__lights{gap:5px}
+  .hanuk__lights i{width:5px;height:5px}
+  .hanuk__label{font-size:12px}
+  .hanuk__timer b{padding:1px 6px}
+}
+
+/* Anyone who asked their device for less motion gets the strip without any. */
+@media (prefers-reduced-motion:reduce){
+  .hanuk__lights i,.hanuk__spark i{animation:none}
+  .hanuk__lights i{opacity:1;box-shadow:0 0 6px 2px rgba(255,255,255,.8)}
+  .hanuk__spark{display:none}
+}
+
+/* ===== The same dress on the offer badge, on a product card and inside a product page.
+   Only colour and light: the text itself stays what it was, so nothing in the markup moves. */
+article.pcard .pcard__badge,article.product .product__badge{
+  position:relative;overflow:hidden;
+  background:linear-gradient(90deg,#f5b014 0%,#ffd84d 42%,#ffe98a 52%,#ffd84d 66%,#f5b014 100%);
+  color:#15223f;font-weight:800;
+  padding-block:3px;padding-inline:10px;padding-inline-start:30px;
+  box-shadow:0 1px 5px rgba(0,0,0,.18);
+}
+
+/* Three little candles at the head of the badge, lighting together. */
+article.pcard .pcard__badge::before,article.product .product__badge::before{
+  content:"";position:absolute;top:50%;inset-inline-start:9px;
+  width:4px;height:4px;border-radius:50%;background:#fff8d8;
+  transform:translateY(-50%);
+  box-shadow:-6px 0 0 #fff8d8,-12px 0 0 #fff8d8;
+  animation:hanuk-badge-light 2.6s ease-in-out infinite;
+}
+@keyframes hanuk-badge-light{
+  0%,100%{opacity:.4;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}
+  45%{opacity:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.95))}
+}
+
+/* A light passing over the badge every few seconds, the way a flame moves. */
+article.pcard .pcard__badge::after,article.product .product__badge::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);
+  transform:translateX(-120%);
+  animation:hanuk-badge-shine 4.2s ease-in-out infinite;
+}
+@keyframes hanuk-badge-shine{
+  0%,55%{transform:translateX(-120%)}
+  85%,100%{transform:translateX(120%)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  article.pcard .pcard__badge::before,article.product .product__badge::before{animation:none;opacity:1}
+  article.pcard .pcard__badge::after,article.product .product__badge::after{display:none}
+}

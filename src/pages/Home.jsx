@@ -3,18 +3,19 @@ import * as api from '../lib/api.js';
 import Showcase from '../components/Showcase.jsx';
 import ColorCollections from '../components/ColorCollections.jsx';
 import ProductSection from '../components/ProductSection.jsx';
+import BootsPop from '../components/BootsPop.jsx';
 import { ReviewList } from '../components/Reviews.jsx';
 import '../styles/home.css';
 
 const up = (path) => encodeURI(`${window.MARCHA?.uploadsUrl || ''}/${path}`);
 const SHOWCASE = [
-  { slug: 'flats', side: 'right', img: '2026/11/marcha-hero-flats4-wide.jpg', imgM: '2026/11/marcha-hero-flats4-tall.jpg', alt: 'אישה בשמלה צנועה קוראת ספר בבית קפה פריזאי ונועלת נעלי בובה בגוון קוניאק של מרשה בלרינה', eyebrow: 'La Ballerine d’hiver', title: 'נעלי בובה לכל יום', text: '66 דגמים עגולים, שטוחים לחלוטין, במידות 22 עד 43. שלושה זוגות ב300 ₪.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
-  { slug: 'boots', side: 'right', img: '2026/11/marcha-hero-boots3-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'רחוב פריזאי בגשם בשעת בין ערביים, אישה במעיל טרנץ׳ הולכת על אבני מדרכה רטובות ונועלת מגפי צ׳לסי שחורים קצרים', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/boots/' },
+  { slug: 'flats', side: 'right', img: '2026/12/marcha-hero-paris-group-wide.jpg', imgM: '2026/12/marcha-hero-paris-group-tall.jpg', alt: 'שלוש נשים וילדה הולכות יחד ברחוב פריזאי מרוצף אבן לצד בית קפה, נועלות נעלי בובה שטוחות של מרשה בלרינה בצהוב, כסף, אדום ובורדו', eyebrow: 'La Ballerine d’hiver', title: 'פריז גם בחורף', text: 'נעלי בובה שטוחות לחלוטין, בכל צבע. שלוש ב300 ₪, מידות 22 עד 43, בלי עקב ובלי פלטפורמה.', cta: 'לנעלי הבובה', to: '/product-category/balarina-a/' },
+  { slug: 'boots', side: 'right', img: '2026/11/marcha-hero-boots3-wide.jpg', imgM: '2026/10/marcha-hero-boots-tall.jpg', alt: 'רחוב פריזאי בגשם בשעת בין ערביים, אישה במעיל טרנץ׳ הולכת על אבני מדרכה רטובות ונועלת מגפי צ׳לסי שחורים קצרים', eyebrow: 'Jour de pluie', title: 'יוצאות לגשם בסטייל', text: 'מגפי צ׳לסי אטומים למים, בשחור מבריק, קטיפה ואפור. מידות 30 עד 40.', cta: 'למגפיים', to: '/product-category/winter/boots/' },
 ];
 const CATS = [
-  { href: 'product-category/balarina-a/', img: '2026/10/marcha-cat-round.jpg', alt: 'אישה ברחוב פריזאי נועלת נעלי בלרינה עגולות כתומות', title: 'בלרינה עגול לנשים וילדות', sizes: 'מידות 22-43' },
-  { href: 'product-category/בלרינה-שפיץ/', img: '2026/10/marcha-cat-pointed.jpg', alt: 'אישה בבית קפה פריזאי נועלת נעלי בלרינה שפיץ בז׳', title: 'בלרינה שפיץ לנשים', sizes: 'מידות 35-43' },
-  { href: 'product-category/boots/', img: '2026/10/marcha-cat-boots.jpg', alt: 'אישה בגשם בפריז נועלת מגפי גומי שחורים', title: 'מגפי גומי', sizes: 'חורף 2026' },
+  { href: 'product-category/balarina-a/', img: '2026/10/marcha-cat-round.jpg', alt: 'אישה ברחוב פריזאי נועלת נעלי בלרינה עגולות כתומות', title: 'נעלי בובה לנשים ולילדות', sizes: 'מידות 22-43' },
+  { href: 'product-category/בלרינה-שפיץ/', img: '2026/10/marcha-cat-pointed.jpg', alt: 'אישה בבית קפה פריזאי נועלת נעלי בלרינה שפיץ בז׳', title: 'נעלי בובה שפיץ לנשים', sizes: 'מידות 35-43' },
+  { href: 'product-category/winter/boots/', img: '2026/10/marcha-cat-boots.jpg', alt: 'אישה בגשם בפריז נועלת מגפי גומי שחורים', title: 'מגפי גומי', sizes: 'חורף 2026' },
 ];
 /**
  * About block artwork: stills from the shop's own Instagram, chosen by hand because
@@ -32,14 +33,22 @@ const PATTERN = up('2025/03/מרשה-בלרינה-נעלים-1.png');
 
 export default function Home() {
   const [terms, setTerms] = useState([]);
+  const [bootsId, setBootsId] = useState(null);
   const base = window.MARCHA?.siteUrl || '/';
   useEffect(() => {
     api.getColorTerms().then(setTerms).catch(() => {});
+    // The boots row sits right under the banner in winter, so the season's own
+    // category gets a shop window on the strongest page of the site.
+    api.getCategories().then((cs) => {
+      const boots = cs.find((c) => c.slug === 'boots');
+      if (boots) setBootsId(boots.id);
+    }).catch(() => {});
   }, []);
   return (
     <>
       <h1 className="sr-only">מרשה בלרינה – נעלי בובה ובלרינה</h1>
       <Showcase slides={SHOWCASE} up={up} />
+      <BootsPop categoryId={bootsId} />
       <ProductSection id="hot-title" title="הכי חם" script="Nos iconiques" orderby="popularity" terms={terms} pattern={PATTERN} />
       <section className="block container">
         <p className="script-title" aria-hidden="true">La collection</p>

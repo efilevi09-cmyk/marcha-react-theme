@@ -50,6 +50,8 @@ export default function Product() {
   const [needSize, setNeedSize] = useState(false); // set when someone tries to buy before picking a size
   const [sizePrices, setSizePrices] = useState(null); // the chosen size's own price, once it is known
   const sizesRef = useRef(null);
+  const buyRef = useRef(null);
+  const [stuck, setStuck] = useState(false); // the bar shows only once the buy block has scrolled away
 
   useEffect(() => { document.body.classList.add('is-product'); return () => document.body.classList.remove('is-product'); }, []);
 
@@ -83,6 +85,19 @@ export default function Product() {
     api.getVariationPrices(variation.id).then((pr) => { if (live && pr) setSizePrices(pr); }).catch(() => { /* keep the range */ });
     return () => { live = false; };
   }, [variation]);
+
+  // The product follows the shopper down the page: once the buy block is above the fold, a slim bar
+  // carries the photo, the size and the price, so the decision never leaves the screen.
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      ([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [p?.id]);
   const closeZoom = useCallback(() => setZoom(false), []);
 
   if (!p) {
@@ -131,6 +146,7 @@ export default function Product() {
     ? `${money(range.min_amount, shown)} – ${money(range.max_amount, shown)}`
     : money(shown.price, shown);
   const onSale = !range && shown.regular_price !== shown.price;
+  const sizeLabel = sizeAttr?.terms.find((t) => t.slug === size)?.name;
 
   return (
     <>
@@ -184,7 +200,7 @@ export default function Product() {
           )}
           {error && <p role="alert" className="product__error">{error}</p>}
 
-          <div className="product__buy">
+          <div className="product__buy" ref={buyRef}>
             <div className="qty" role="group" aria-label="כמות">
               <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="פחות">−</button>
               <output>{qty}</output>
@@ -220,9 +236,15 @@ export default function Product() {
         </section>
       )}
 
-      <div className="stickybuy" aria-hidden={false}>
-        <span>{unitPrice}</span>
-        <button className="btn btn--black" disabled={busy || !p.is_in_stock} aria-busy={busy} onClick={() => submit(false)}><BasketIcon className="btn__basket" />הוסף לסל</button>
+      <div className={`stickybuy${stuck ? ' is-on' : ''}`} aria-hidden={!stuck}>
+        <div className="stickybuy__info">
+          {img && <img className="stickybuy__thumb" src={img.thumbnail || img.src} alt="" />}
+          <span className="stickybuy__meta">
+            <b dangerouslySetInnerHTML={{ __html: p.name }} />
+            <span>{sizeLabel ? `מידה ${sizeLabel} · ${unitPrice}` : unitPrice}</span>
+          </span>
+        </div>
+        <button className="btn btn--black" disabled={busy || !p.is_in_stock} aria-busy={busy} tabIndex={stuck ? 0 : -1} onClick={() => submit(false)}><BasketIcon className="btn__basket" />הוסף לסל</button>
       </div>
       {zoom && img && <Lightbox image={img} onClose={closeZoom} />}
     </>
