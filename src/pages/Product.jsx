@@ -28,6 +28,12 @@ const plainName = (s) => {
   return t.value;
 };
 
+// The head WordPress served for this page load: Yoast's Hebrew SEO title, which Google reads after it
+// renders this bundle. While we are still on that URL with that title, the title is left untouched.
+const SERVED = { path: window.location.pathname, title: document.title };
+const serverTitleStands = () =>
+  window.location.pathname === SERVED.path && document.title === SERVED.title;
+
 function Lightbox({ image, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -61,16 +67,11 @@ export default function Product() {
   const sizesRef = useRef(null);
   const buyRef = useRef(null);
   const [stuck, setStuck] = useState(false); // the bar shows only once the buy block has scrolled away
-  // WordPress serves Yoast's Hebrew SEO title in the head, and Google renders this bundle, so the
-  // title must not be rewritten on the first load. On client-side navigation the head is untouched,
-  // and only then is it set here.
-  const firstLoad = useRef(true);
 
   useEffect(() => { document.body.classList.add('is-product'); return () => document.body.classList.remove('is-product'); }, []);
 
   useEffect(() => {
-    const wasFirstLoad = firstLoad.current;
-    firstLoad.current = false;
+    const keepServerTitle = serverTitleStands();
     setSize(null); setActive(0); setError(''); setQty(1); setTab('desc'); setRelated([]); setNeedSize(false);
     window.scrollTo(0, 0);
     setRating(null);
@@ -80,7 +81,7 @@ export default function Product() {
       setP(prod);
       trackViewItem(prod);
       if (prod) api.getReviews({ product: prod.id, per_page: 1 }).then((r) => alive && setRating(r.summary)).catch(() => {});
-      if (prod && !wasFirstLoad) document.title = `${plainName(prod.name)} - Marcha Ballerina`;
+      if (prod && !keepServerTitle) document.title = `${plainName(prod.name)} - Marcha Ballerina`;
       // Related products load lazily so they never block the first paint.
       const shelf = primaryCat(prod);
       if (shelf) api.getProducts({ category: shelf.id, per_page: 9 }).then((r) => alive && setRelated(r.filter((x) => x.id !== prod.id).slice(0, 8))).catch(() => {});
