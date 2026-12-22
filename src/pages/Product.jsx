@@ -21,6 +21,13 @@ const TRUST = [
 ];
 const WHATSAPP = 'https://api.whatsapp.com/send?phone=0559296934';
 
+// Product names come back as HTML: tags stripped and entities decoded, so a dash never shows as &#8211;.
+const plainName = (s) => {
+  const t = document.createElement('textarea');
+  t.innerHTML = String(s || '').replace(/<[^>]+>/g, '');
+  return t.value;
+};
+
 function Lightbox({ image, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -54,10 +61,16 @@ export default function Product() {
   const sizesRef = useRef(null);
   const buyRef = useRef(null);
   const [stuck, setStuck] = useState(false); // the bar shows only once the buy block has scrolled away
+  // WordPress serves Yoast's Hebrew SEO title in the head, and Google renders this bundle, so the
+  // title must not be rewritten on the first load. On client-side navigation the head is untouched,
+  // and only then is it set here.
+  const firstLoad = useRef(true);
 
   useEffect(() => { document.body.classList.add('is-product'); return () => document.body.classList.remove('is-product'); }, []);
 
   useEffect(() => {
+    const wasFirstLoad = firstLoad.current;
+    firstLoad.current = false;
     setSize(null); setActive(0); setError(''); setQty(1); setTab('desc'); setRelated([]); setNeedSize(false);
     window.scrollTo(0, 0);
     setRating(null);
@@ -67,7 +80,7 @@ export default function Product() {
       setP(prod);
       trackViewItem(prod);
       if (prod) api.getReviews({ product: prod.id, per_page: 1 }).then((r) => alive && setRating(r.summary)).catch(() => {});
-      if (prod) document.title = `${prod.name.replace(/<[^>]+>/g, '')} - Marcha Ballerina`;
+      if (prod && !wasFirstLoad) document.title = `${plainName(prod.name)} - Marcha Ballerina`;
       // Related products load lazily so they never block the first paint.
       const shelf = primaryCat(prod);
       if (shelf) api.getProducts({ category: shelf.id, per_page: 9 }).then((r) => alive && setRelated(r.filter((x) => x.id !== prod.id).slice(0, 8))).catch(() => {});
@@ -128,7 +141,7 @@ export default function Product() {
   };
 
   const share = async () => {
-    const data = { title: p.name.replace(/<[^>]+>/g, ''), url: window.location.href };
+    const data = { title: plainName(p.name), url: window.location.href };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(data.url); setCopied(true); setTimeout(() => setCopied(false), 2000); }
