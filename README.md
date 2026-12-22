@@ -61,3 +61,19 @@
 `marcha_bundle_excluded_categories()` (הקטגוריות `boots` ו-`winter`), כך שמגף לא נספר
 בשלישייה ולא מקבל ממנה הנחה. קופונים נחסמים כשהמבצע חל, אחרת אותה הנחה יורדת פעמיים.
 לכן הנחה על מגפיים נעשית כמחיר מבצע על המוצר, לא כקוד קופון.
+
+## 22.12.2026: the rebuild happened anyway
+
+Version 0.6.30 and 0.6.31 rebuilt `dist/` from `src/` to fix the product SEO title.
+The rebuild dropped the video hero and the newer category tiles from the live site,
+exactly as the warning above says it would.
+
+0.6.32 restores the served bundle and carries the SEO title fix as a hand patch on
+top of it (`__mchaSERVED`, `__mchaStands`, `__mchaPlain` at the head of
+`dist/assets/app.js`). `src/pages/Product.jsx` keeps the readable version.
+
+Until `src/` is reconstructed, do not run a build. Change `dist/` directly, or add a
+separate file next to it, and check afterwards:
+
+    curl -s "https://marchaballerina.com/wp-content/themes/marcha-react-theme/dist/assets/app.js?ver=$(date +%s)" \
+      | grep -c marcha-hero-desktop   # must be 1, not 0
