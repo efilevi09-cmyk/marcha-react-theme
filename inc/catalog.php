@@ -46,7 +46,7 @@ add_action(
 				'namespace'       => 'marcha',
 				'data_callback'   => function ( $product ) {
 					return array(
-						'sold'   => (int) $product->get_total_sales(),
+						'sold'   => marcha_sold_is_public( $product ) ? (int) $product->get_total_sales() : 0,
 						'bundle' => marcha_product_in_bundle( $product ),
 					);
 				},
@@ -69,6 +69,28 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Whether a product's units-sold figure is shown to shoppers.
+ *
+ * Boots carry no count: אפרת asked on 22.12.2026 for the number off the boots cards.
+ * Returning 0 hides it everywhere at once, because the front end only prints a count
+ * above zero, both on the product card and in the "מגפיים מובילים" pop.
+ *
+ * @param WC_Product $product Product or variation.
+ * @return bool
+ */
+function marcha_sold_is_public( $product ) {
+	if ( ! $product instanceof WC_Product ) {
+		return true;
+	}
+	$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+	if ( ! $id ) {
+		return true;
+	}
+	$hidden = (array) apply_filters( 'marcha_sold_hidden_categories', array( 'boots', 'winter' ) );
+	return ! has_term( $hidden, 'product_cat', $id );
+}
 
 /* Checkout: no "company name" and no postcode (billing, shipping and account addresses). */
 add_filter(
