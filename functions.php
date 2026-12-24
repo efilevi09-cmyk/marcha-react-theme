@@ -21,6 +21,13 @@ function marcha_is_native_route() {
 	if ( function_exists( 'is_checkout' ) && ( is_checkout() || is_account_page() ) ) {
 		return true;
 	}
+	// Blog posts are served the same way: WordPress prints the post body and React moves it
+	// into the page layout. Without this a post rendered as an empty page - no body in the
+	// raw HTML for a crawler and nothing on screen for a reader - because the SEO fallback
+	// has no branch for posts either.
+	if ( is_singular( 'post' ) ) {
+		return true;
+	}
 	return is_page() && ! is_front_page() && ! marcha_is_spa_page();
 }
 
