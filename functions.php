@@ -123,12 +123,84 @@ add_filter( 'template_include', function () {
  *
  * Priority 10000: one past Shamor's 9999, so this sees what it chose.
  */
+/**
+ * Is Shamor's closure pointing at a Shabbat that is not this one?
+ *
+ * Shamor reads the visitor's own IP to pick candle-lighting and havdalah times, so a
+ * request that geolocates outside Israel is judged on that place's clock. A crawler
+ * reading the shop from the United States is still inside its local Saturday while
+ * Israel is already well into Sunday, and the whole site answers 503 with a noindex
+ * Shabbat page. Search engines crawl from the United States, so the shop can answer
+ * every URL with 503 for most of an extra day each week.
+ *
+ * The test is deliberately narrow, because closing the shop is the plugin's job and
+ * a mistake here would open it when it must stay shut:
+ *
+ * 1. Sunday to Thursday in Israel only. Friday and Saturday are left exactly as
+ *    Shamor decided them, whatever the visitor's clock says.
+ * 2. Shamor's own reopening time must be more than four days away. A real closure,
+ *    Shabbat or a three-day festival, always names a reopening within about three
+ *    days; a reopening a week out is the plugin describing next Shabbat, not now.
+ *
+ * Anything missing or unexpected leaves the closure standing.
+ */
+function marcha_shabbat_stale_closure() {
+	static $stale = null;
+	if ( null !== $stale ) {
+		return $stale;
+	}
+	$stale = false;
+
+	try {
+		$now = new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Jerusalem' ) );
+
+		// 5 Friday, 6 Saturday: the days a closure can really belong to.
+		if ( in_array( (int) $now->format( 'N' ), array( 5, 6 ), true ) ) {
+			return $stale;
+		}
+
+		global $shamor;
+		if ( ! is_object( $shamor ) || ! method_exists( $shamor, 'get_shabbat_times' ) ) {
+			return $stale;
+		}
+
+		$times = $shamor->get_shabbat_times();
+		if ( empty( $times['havdalah'] ) ) {
+			return $stale;
+		}
+
+		$stale = ( (int) $times['havdalah'] - time() ) > 4 * DAY_IN_SECONDS;
+	} catch ( Throwable $e ) {
+		$stale = false;
+	}
+
+	return $stale;
+}
+
+/**
+ * Take the 503 and the Retry-After back off a closure that is not this Shabbat.
+ *
+ * Shamor sends them the moment it decides, which is before any template runs.
+ */
+function marcha_shabbat_reopen_headers() {
+	if ( headers_sent() ) {
+		return;
+	}
+	header_remove( 'Retry-After' );
+	status_header( 200 );
+}
+
 add_filter( 'template_include', function ( $template ) {
 	if ( ! is_string( $template ) || 'block_template.php' !== basename( $template ) ) {
 		return $template;
 	}
 	if ( false === stripos( $template, 'shamor' ) ) {
 		return $template;
+	}
+	if ( marcha_shabbat_stale_closure() ) {
+		marcha_shabbat_reopen_headers();
+
+		return get_template_directory() . '/index.php';
 	}
 	$own = get_template_directory() . '/shabbat.php';
 
@@ -155,7 +227,8 @@ function marcha_shabbat_closed() {
 	$closed = extension_loaded( 'calendar' )
 		&& is_object( $shamor )
 		&& method_exists( $shamor, 'move_out_of_site' )
-		&& false !== $shamor->move_out_of_site( false );
+		&& false !== $shamor->move_out_of_site( false )
+		&& ! marcha_shabbat_stale_closure();
 
 	return $closed;
 }
