@@ -569,6 +569,36 @@ add_filter(
 	20
 );
 
+/**
+ * The same copy on the share card.
+ *
+ * wpseo_title and wpseo_metadesc change only what Google reads. Open Graph is a separate set
+ * of tags, and Yoast filled those from its own template, so a woman who sent a category page
+ * in WhatsApp got "חורף Archives - Marcha Ballerina" in English and the generic "הגעתם ל" line
+ * underneath. The share card is the one place the copy is read by a person, not a crawler.
+ */
+foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title' ) as $marcha_og_title_filter ) {
+	add_filter(
+		$marcha_og_title_filter,
+		function ( $title ) {
+			$meta = marcha_current_category_meta();
+			return $meta ? $meta['title'] : $title;
+		},
+		20
+	);
+}
+
+foreach ( array( 'wpseo_opengraph_desc', 'wpseo_twitter_description' ) as $marcha_og_desc_filter ) {
+	add_filter(
+		$marcha_og_desc_filter,
+		function ( $desc ) {
+			$meta = marcha_current_category_meta();
+			return $meta ? $meta['desc'] : $desc;
+		},
+		20
+	);
+}
+
 /** Without Yoast the same copy still reaches the head. */
 add_action(
 	'wp_head',
