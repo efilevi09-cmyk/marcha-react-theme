@@ -486,8 +486,17 @@ foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title' ) as $marcha_pro
 	add_filter(
 		$marcha_product_og_title_filter,
 		function ( $title ) {
-			$share = marcha_product_share_title( marcha_current_product() );
-			return $share ? $share : $title;
+			$product = marcha_current_product();
+			if ( ! $product ) {
+				return $title;
+			}
+			$share = marcha_product_share_title( $product );
+			if ( $share ) {
+				return $share;
+			}
+
+			// No title of its own yet: at least let the Hebrew shop carry its Hebrew name.
+			return preg_replace( '/\s*[-–|]\s*Marcha Ballerina\s*$/u', ' | מרשה בלרינה', $title );
 		},
 		20
 	);
