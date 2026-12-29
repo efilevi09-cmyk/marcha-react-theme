@@ -441,6 +441,69 @@ add_filter(
 	20
 );
 
+/**
+ * The product's own copy on its share card.
+ *
+ * wpseo_title and wpseo_metadesc reach Google only. Open Graph is a separate set of tags that
+ * Yoast fills from its own template, so a woman who sent a product page in WhatsApp still got
+ * the raw catalogue name and "Marcha Ballerina" in English — the hand-written title never
+ * reached the one place a person, not a crawler, reads it. The categories were given this on
+ * 27.12; the products were not.
+ */
+function marcha_product_share_title( $product ) {
+	if ( ! $product instanceof WC_Product ) {
+		return null;
+	}
+	$stored = get_post_meta( $product->get_id(), '_yoast_wpseo_title', true );
+	if ( ! is_string( $stored ) || '' === trim( $stored ) ) {
+		return null;
+	}
+	if ( function_exists( 'wpseo_replace_vars' ) ) {
+		$stored = wpseo_replace_vars( $stored, get_post( $product->get_id() ) );
+	}
+	$stored = trim( wp_strip_all_tags( html_entity_decode( $stored, ENT_QUOTES, 'UTF-8' ) ) );
+	if ( '' === $stored || false !== strpos( $stored, '%%' ) ) {
+		return null; // an unresolved template is worse than Yoast's own line
+	}
+
+	return preg_replace( '/\s*[-–|]\s*Marcha Ballerina\s*$/u', ' | מרשה בלרינה', $stored );
+}
+
+function marcha_product_share_desc( $product ) {
+	if ( ! $product instanceof WC_Product ) {
+		return null;
+	}
+	$typed = get_post_meta( $product->get_id(), '_yoast_wpseo_metadesc', true );
+	if ( is_string( $typed ) && '' !== trim( $typed ) ) {
+		return trim( $typed ); // a description typed into the Yoast box wins
+	}
+	$built = marcha_product_metadesc( $product );
+
+	return '' !== $built ? $built : null;
+}
+
+foreach ( array( 'wpseo_opengraph_title', 'wpseo_twitter_title' ) as $marcha_product_og_title_filter ) {
+	add_filter(
+		$marcha_product_og_title_filter,
+		function ( $title ) {
+			$share = marcha_product_share_title( marcha_current_product() );
+			return $share ? $share : $title;
+		},
+		20
+	);
+}
+
+foreach ( array( 'wpseo_opengraph_desc', 'wpseo_twitter_description' ) as $marcha_product_og_desc_filter ) {
+	add_filter(
+		$marcha_product_og_desc_filter,
+		function ( $desc ) {
+			$share = marcha_product_share_desc( marcha_current_product() );
+			return $share ? $share : $desc;
+		},
+		20
+	);
+}
+
 /** Without Yoast the same line still reaches the head. */
 add_action(
 	'wp_head',
