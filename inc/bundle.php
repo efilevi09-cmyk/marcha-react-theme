@@ -273,3 +273,21 @@ function marcha_bundle_refresh_text( $text ) {
 foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'the_content' ) as $marcha_bundle_text_filter ) {
 	add_filter( $marcha_bundle_text_filter, 'marcha_bundle_refresh_text', 99 );
 }
+
+/* The structured data repeats the same descriptions for Google. */
+add_filter(
+	'wpseo_schema_graph',
+	function ( $graph ) {
+		if ( is_array( $graph ) ) {
+			array_walk_recursive(
+				$graph,
+				function ( &$value ) {
+					$value = marcha_bundle_refresh_text( $value );
+				}
+			);
+		}
+
+		return $graph;
+	},
+	99
+);
