@@ -247,3 +247,29 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Keep written mentions of the offer in step with its price.
+ *
+ * Some forty product and page descriptions, and a few guides, were saved with the older
+ * wording "שלוש נעלי בובה ב300 ₪". The amount is swapped as they are printed, so Google,
+ * share cards and shoppers all read the price the cart charges.
+ *
+ * @param string|mixed $text Text about to be printed.
+ * @return string|mixed
+ */
+function marcha_bundle_refresh_text( $text ) {
+	if ( ! is_string( $text ) || false === strpos( $text, '300' ) ) {
+		return $text;
+	}
+	$fresh = preg_replace(
+		'/((?:שלוש|3) נעלי בובה|(?:שלושה|3) זוגות(?: נעלי בובה)?)( ב-?)300(?=\s*₪)/u',
+		'${1}${2}' . MARCHA_BUNDLE_TOTAL,
+		$text
+	);
+
+	return null === $fresh ? $text : $fresh;
+}
+foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description', 'the_content' ) as $marcha_bundle_text_filter ) {
+	add_filter( $marcha_bundle_text_filter, 'marcha_bundle_refresh_text', 99 );
+}
