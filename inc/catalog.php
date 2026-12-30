@@ -58,7 +58,7 @@ add_action(
 							'readonly'    => true,
 						),
 						'bundle' => array(
-							'description' => 'Whether this product is covered by the 3-for-300 offer.',
+							'description' => 'Whether this product is covered by the three pair offer.',
 							'type'        => 'boolean',
 							'readonly'    => true,
 						),

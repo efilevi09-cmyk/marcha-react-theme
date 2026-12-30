@@ -1,6 +1,6 @@
 import { BUNDLE } from './config.js';
 
-/** Progress towards the "3 pairs for 300" offer based on the number of pairs in the cart. */
+/** Progress towards the three pair offer based on the number of pairs in the cart. */
 export function bundleProgress(count) {
   const inGroup = count % BUNDLE.qty;
   const remaining = count === 0 ? BUNDLE.qty : (BUNDLE.qty - inGroup) % BUNDLE.qty;
@@ -10,11 +10,26 @@ export function bundleProgress(count) {
 
 export const pairsWord = (n) => (n === 1 ? 'זוג נעלי בובה' : `${n} זוגות נעלי בובה`);
 
-export function bundleMessage(count) {
+/** A pair of boots in the cart lowers the offer; the server marks the line (extensions.marcha.boot). */
+export const hasBoots = (cart) => (cart?.items || []).some((i) => Boolean(i.extensions?.marcha?.boot));
+
+/** The offer is a negative fee, so its absence means the pairs already cost less than the offer. */
+const saves = (cart) => (cart?.fees || []).some((f) => Number(f.totals?.total) < 0);
+
+export function bundleMessage(count, cart) {
   const { remaining, unlocked } = bundleProgress(count);
-  if (count > 0 && remaining === 0) return { done: true, text: `מעולה! ${BUNDLE.qty} נעלי בובה ב-${BUNDLE.total} ₪ נוספו לעגלה 🎉` };
-  if (count === 0) return { done: false, text: `קונה ${BUNDLE.qty} נעלי בובה? משלמת רק ${BUNDLE.total} ₪` };
-  return { done: false, text: `הוסיפי עוד ${pairsWord(remaining)} וקבלי ${BUNDLE.qty} נעלי בובה ב-${BUNDLE.total} ₪`, unlocked };
+  const boots = hasBoots(cart);
+  const total = boots ? BUNDLE.totalWithBoots : BUNDLE.total;
+  if (count > 0 && remaining === 0) {
+    return {
+      done: true,
+      text: saves(cart)
+        ? `מעולה! ${BUNDLE.qty} נעלי בובה ב-${total} ₪ נוספו לעגלה 🎉`
+        : `${count} זוגות בעגלה, והמחיר הרגיל שלהם נמוך ממחיר המבצע 🎉`,
+    };
+  }
+  if (count === 0) return { done: false, text: boots ? `לקחת מגף? ${BUNDLE.qty} נעלי בובה ב-${total} ₪ בלבד` : `קונה ${BUNDLE.qty} נעלי בובה? משלמת רק ${total} ₪` };
+  return { done: false, text: `${boots ? 'לקחת מגף! ' : ''}הוסיפי עוד ${pairsWord(remaining)} וקבלי ${BUNDLE.qty} נעלי בובה ב-${total} ₪`, unlocked };
 }
 
 /**

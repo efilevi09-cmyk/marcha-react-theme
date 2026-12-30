@@ -1,11 +1,12 @@
 <?php
 /**
- * "3 pairs for 300 ₪" bundle. Every complete group of three pairs costs 300 ₪ in total.
+ * "3 pairs for 379 ₪" bundle. Every complete group of three pairs costs 379 ₪ in total,
+ * or 300 ₪ when there is a pair of boots in the same cart. The boots keep their own price.
  * Applied as a negative cart fee, so it shows in the cart, checkout and Store API totals.
  * Skipped automatically while the Discount Rules plugin is active (it applies the same offer).
  *
  * Coupons cannot be combined with the offer. A coupon is worked out from the full product
- * price, not from the 300 ₪ the offer charges, so stacking the two subtracts the same money
+ * price, not from the total the offer charges, so stacking the two subtracts the same money
  * twice: three pairs at 329 ₪ with a 35% code come to 987 − 345 − 687 = −45 ₪, which
  * WooCommerce floors at zero and hands over for free. Any percentage does the same damage on
  * a smaller scale, so the coupon is refused outright whenever the cart makes up a group.
@@ -16,7 +17,10 @@
 defined( 'ABSPATH' ) || exit;
 
 const MARCHA_BUNDLE_QTY   = 3;
-const MARCHA_BUNDLE_TOTAL = 300;
+const MARCHA_BUNDLE_TOTAL = 379;
+
+/** What a group of three costs once the cart also holds a pair of boots. */
+const MARCHA_BUNDLE_TOTAL_WITH_BOOTS = 300;
 
 /**
  * Categories the offer does not cover. Boots are sold at full price.
@@ -28,7 +32,7 @@ function marcha_bundle_excluded_categories() {
 }
 
 /**
- * Does this product count towards the 3-for-300 offer?
+ * Does this product count towards the three pair offer?
  *
  * A variation carries no categories of its own, so the parent is what gets checked.
  *
@@ -81,20 +85,60 @@ function marcha_bundle_prices( $cart ) {
 }
 
 /**
- * How many complete groups of three the cart makes up.
+ * Is this product a pair of boots? Buying one lowers the price of the three pair offer.
  *
- * @param WC_Cart|null $cart Cart to read; the session cart when omitted.
+ * @param WC_Product|mixed $product Product or variation.
+ * @return bool
+ */
+function marcha_product_is_boot( $product ) {
+	if ( ! $product instanceof WC_Product ) {
+		return false;
+	}
+	$id = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id();
+
+	return has_term( 'boots', 'product_cat', $id );
+}
+
+/**
+ * What a group of three costs in this cart: 300 ₪ next to a pair of boots, 379 ₪ without.
+ *
+ * @param WC_Cart $cart Cart to read.
  * @return int
  */
-function marcha_bundle_groups( $cart = null ) {
-	if ( ! $cart instanceof WC_Cart ) {
-		$cart = ( function_exists( 'WC' ) && WC()->cart instanceof WC_Cart ) ? WC()->cart : null;
-	}
-	if ( ! $cart instanceof WC_Cart ) {
-		return 0;
+function marcha_bundle_total( $cart ) {
+	if ( $cart instanceof WC_Cart ) {
+		foreach ( $cart->get_cart() as $item ) {
+			if ( (int) $item['quantity'] > 0 && marcha_product_is_boot( $item['data'] ) ) {
+				return MARCHA_BUNDLE_TOTAL_WITH_BOOTS;
+			}
+		}
 	}
 
-	return intdiv( count( marcha_bundle_prices( $cart ) ), MARCHA_BUNDLE_QTY );
+	return MARCHA_BUNDLE_TOTAL;
+}
+
+/**
+ * What the offer takes off this cart, before any coupon.
+ *
+ * The most expensive pairs are grouped first, and each group is judged by itself. Three
+ * pairs in the small sizes come to 357 ₪, less than the 379 ₪ of the offer, so such a group
+ * is left at its own price and never eats into what another group saves.
+ *
+ * @param WC_Cart $cart Cart to read.
+ * @return float
+ */
+function marcha_bundle_saving( $cart ) {
+	$prices = marcha_bundle_prices( $cart );
+	$total  = marcha_bundle_total( $cart );
+	$saving = 0.0;
+	rsort( $prices );
+	foreach ( array_chunk( $prices, MARCHA_BUNDLE_QTY ) as $group ) {
+		if ( count( $group ) === MARCHA_BUNDLE_QTY ) {
+			$saving += max( 0, array_sum( $group ) - $total );
+		}
+	}
+
+	return $saving;
 }
 
 /** Coupon money already taken off the cart, including its tax share. */
@@ -114,14 +158,7 @@ add_action(
 		if ( ( is_admin() && ! defined( 'DOING_AJAX' ) ) || ! marcha_bundle_enabled() ) {
 			return;
 		}
-		$prices = marcha_bundle_prices( $cart );
-		$groups = intdiv( count( $prices ), MARCHA_BUNDLE_QTY );
-		if ( $groups < 1 ) {
-			return;
-		}
-		rsort( $prices ); // The most expensive pairs go into the bundles.
-		$covered  = array_sum( array_slice( $prices, 0, $groups * MARCHA_BUNDLE_QTY ) );
-		$discount = $covered - $groups * MARCHA_BUNDLE_TOTAL;
+		$discount = marcha_bundle_saving( $cart );
 
 		// Coupons are refused below, but one can still be added by hand to an order in the
 		// admin. Whatever a coupon already took off is deducted here, so the two discounts
@@ -131,13 +168,13 @@ add_action(
 		if ( $discount > 0 ) {
 			// No colon in the name: WooCommerce appends one when it prints this as a
 			// totals row in the order emails, and two colons read badly.
-			$cart->add_fee( sprintf( 'הנחת מבצע %d נעליים ב-%d ₪', MARCHA_BUNDLE_QTY, MARCHA_BUNDLE_TOTAL ), -$discount, false );
+			$cart->add_fee( sprintf( 'הנחת מבצע %d נעליים ב-%d ₪', MARCHA_BUNDLE_QTY, marcha_bundle_total( $cart ) ), -$discount, false );
 		}
 	}
 );
 
 /**
- * Refuse any coupon once the cart qualifies for the offer.
+ * Refuse any coupon once the offer takes something off the cart.
  *
  * WooCommerce re-checks every applied coupon on each recalculation, so a code entered while
  * the cart held two pairs is dropped, with this notice, the moment a third is added.
@@ -152,14 +189,15 @@ add_filter(
 		if ( is_admin() && ! defined( 'DOING_AJAX' ) ) {
 			return $valid;
 		}
-		if ( marcha_bundle_groups() < 1 ) {
+		$cart = ( function_exists( 'WC' ) && WC()->cart instanceof WC_Cart ) ? WC()->cart : null;
+		if ( ! $cart || marcha_bundle_saving( $cart ) <= 0 ) {
 			return $valid;
 		}
 		throw new Exception(
 			sprintf(
 				'מבצע %d נעליים ב-%d ₪ כבר חל על ההזמנה, ולא ניתן להוסיף עליו קוד הנחה.',
 				MARCHA_BUNDLE_QTY,
-				MARCHA_BUNDLE_TOTAL
+				marcha_bundle_total( $cart )
 			)
 		);
 	},
@@ -183,12 +221,22 @@ add_action(
 				'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartItemSchema::IDENTIFIER,
 				'namespace'       => 'marcha',
 				'data_callback'   => function ( $item ) {
-					return array( 'bundle' => marcha_product_in_bundle( isset( $item['data'] ) ? $item['data'] : null ) );
+					$product = isset( $item['data'] ) ? $item['data'] : null;
+
+					return array(
+						'bundle' => marcha_product_in_bundle( $product ),
+						'boot'   => marcha_product_is_boot( $product ),
+					);
 				},
 				'schema_callback' => function () {
 					return array(
 						'bundle' => array(
-							'description' => 'Whether this line counts towards the 3-for-300 offer.',
+							'description' => 'Whether this line counts towards the three pair offer.',
+							'type'        => 'boolean',
+							'readonly'    => true,
+						),
+						'boot'   => array(
+							'description' => 'Whether this line is a pair of boots, which lowers the offer to 300.',
 							'type'        => 'boolean',
 							'readonly'    => true,
 						),

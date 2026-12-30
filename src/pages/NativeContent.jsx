@@ -164,9 +164,9 @@ function PaymentHelp() {
 
 export default function NativeContent() {
   const ref = useRef(null);
-  const { count, celebrate } = useCart();
+  const { bundleCount: count, celebrate } = useCart();
   const [page, setPage] = useState(null);
-  // On checkout, nudge shoppers who have 1-2 pairs towards the 3 for 300 offer.
+  // On checkout, nudge shoppers who have 1-2 pairs towards the offer. Boots are not counted.
   const showOffer = samePath(location.href, window.MARCHA?.checkoutUrl || '') && !/order-received|order-pay/.test(location.pathname + location.search) && count > 0 && count % 3 !== 0;
   useLayoutEffect(() => {
     const src = document.getElementById('wp-native-content');
