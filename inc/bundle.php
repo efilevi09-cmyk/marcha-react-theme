@@ -263,7 +263,7 @@ function marcha_bundle_refresh_text( $text ) {
 		return $text;
 	}
 	$fresh = preg_replace(
-		'/((?:שלוש|3) נעלי בובה|(?:שלושה|3) זוגות(?: נעלי בובה)?)( ב-?)300(?=\s*₪)/u',
+		'/(שלוש(?: נעלי בובה)?|3 נעלי בובה|(?:שלושה|3) זוגות(?: נעלי בובה)?)( ב-?)300(?=\s*₪)/u',
 		'${1}${2}' . MARCHA_BUNDLE_TOTAL,
 		$text
 	);
