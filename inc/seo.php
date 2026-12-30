@@ -107,7 +107,7 @@ function marcha_seo_fallback_html() {
 		}
 		$html .= marcha_seo_products_list( $items );
 		if ( $term instanceof WP_Term ) {
-			$html .= wp_kses_post( (string) get_term_meta( $term->term_id, 'marcha_seo_content', true ) );
+			$html .= wp_kses_post( marcha_bundle_refresh_text( (string) get_term_meta( $term->term_id, 'marcha_seo_content', true ) ) );
 		}
 	} elseif ( function_exists( 'is_cart' ) && is_cart() ) {
 		$html .= '<h1>עגלת קניות</h1>';
@@ -194,7 +194,7 @@ add_action(
 				'namespace'       => 'marcha',
 				'data_callback'   => function ( $term ) {
 					$id = is_object( $term ) && isset( $term->term_id ) ? (int) $term->term_id : (int) $term;
-					return array( 'seo_content' => (string) get_term_meta( $id, 'marcha_seo_content', true ) );
+					return array( 'seo_content' => marcha_bundle_refresh_text( (string) get_term_meta( $id, 'marcha_seo_content', true ) ) );
 				},
 				'schema_callback' => function () {
 					return array(
