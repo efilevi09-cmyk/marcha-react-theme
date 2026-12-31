@@ -10,3 +10,8 @@
 .product__bootoffer{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:12px 14px;background:#fff6d6;border:1px solid #f5b014;border-radius:12px;color:#15223f;font-size:15px;line-height:1.5}
 .product__bootoffer b{font-size:18px}
 .product__bootoffer a{font-weight:700;text-decoration:underline;color:inherit;align-self:flex-start}
+/* On the small horizontal card the boots take the free line where the units sold would be. */
+@media (max-width:767px){
+article.pcard .pcard__link .pcard__badge.pcard__badge--boot{display:block;grid-area:sold;justify-self:start;margin-top:6px;border-radius:6px;font-size:13px}
+}
+.cartpage__relgrid article.pcard .pcard__link .pcard__badge.pcard__badge--boot{display:block;grid-area:sold;justify-self:start;margin-top:6px;border-radius:6px}
