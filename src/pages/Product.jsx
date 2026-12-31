@@ -172,6 +172,7 @@ export default function Product() {
             <div className="product__stage">
               <img className="product__main" src={img.src} srcSet={img.srcset} sizes="(min-width:1025px) 50vw, 100vw" alt={img.alt || p.name} />
               {inBundle && <span className="product__badge">{BUNDLE.bar}</span>}
+              {p.extensions?.marcha?.boot && <span className="product__badge">{BUNDLE.boot}</span>}
               <button type="button" className="product__zoom" onClick={() => setZoom(true)}><ZoomIcon /> הגדלה</button>
             </div>
           )}
@@ -200,6 +201,13 @@ export default function Product() {
           </p>
           <Sold n={p.extensions?.marcha?.sold} />
           <p className="product__price">{onSale && <s>{money(shown.regular_price, shown)}</s>} <strong>{unitPrice}</strong></p>
+          {p.extensions?.marcha?.boot && (
+            <p className="product__bootoffer">
+              <b>קונים מגף ומקבלים {BUNDLE.qty} זוגות נעליים ב{BUNDLE.totalWithBoots} ₪</b>
+              <span>מוסיפים לעגלה את המגף ועוד 3 זוגות נעלי בובה, והמחיר מתעדכן לבד.</span>
+              <Link to="/product-category/balarina-a/">לבחירת הנעליים ←</Link>
+            </p>
+          )}
           {/* The flash sale block. Scoped to products outside the 3-for-300 bundle, which is the
               boots, so a flat discounted for another reason never borrows this deadline. */}
           {!inBundle && onSale && saleOn() && (

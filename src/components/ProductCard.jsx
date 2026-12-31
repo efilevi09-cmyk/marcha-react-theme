@@ -79,6 +79,7 @@ export default function ProductCard({ p }) {
         {p.extensions?.marcha?.bundle !== false
           ? <span className="pcard__badge">{BUNDLE.badge}</span>
           : p.on_sale && saleOn() && <span className="pcard__badge pcard__badge--sale"><b>{SALE.badge}</b><span>48 שעות</span></span>}
+        {p.extensions?.marcha?.boot && <span className="pcard__badge pcard__badge--boot">{BUNDLE.boot}</span>}
         {img && <img src={img.src} srcSet={img.srcset} sizes="(min-width:1025px) 25vw, 50vw" alt={img.alt || p.name} loading="lazy" />}
         <h3 dangerouslySetInnerHTML={{ __html: p.name }} />
         <Sold n={p.extensions?.marcha?.sold} reserve />

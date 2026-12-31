@@ -48,6 +48,7 @@ add_action(
 					return array(
 						'sold'   => marcha_sold_is_public( $product ) ? (int) $product->get_total_sales() : 0,
 						'bundle' => marcha_product_in_bundle( $product ),
+						'boot'   => marcha_product_is_boot( $product ),
 					);
 				},
 				'schema_callback' => function () {
@@ -59,6 +60,11 @@ add_action(
 						),
 						'bundle' => array(
 							'description' => 'Whether this product is covered by the three pair offer.',
+							'type'        => 'boolean',
+							'readonly'    => true,
+						),
+						'boot'   => array(
+							'description' => 'Whether buying this product lowers the three pair offer to 300.',
 							'type'        => 'boolean',
 							'readonly'    => true,
 						),

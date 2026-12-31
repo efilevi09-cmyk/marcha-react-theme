@@ -5,3 +5,8 @@
 /*cat-banner*/@media (min-width:768px){.banner{min-height:calc(100vw * 500 / 1980);background-size:cover}}
 /*cats-top*/.cats a .cats__text{top:0;bottom:auto;padding:14px 12px 40px;background:linear-gradient(to bottom,#000000a6,#0000)}
 /*hero-full*/@media (min-width:768px){.showcase__viewport{height:min(100vw * 1041 / 2576, 100dvh - var(--hdr-h,160px))}.showcase__item img,.showcase__video{object-fit:cover}.showcase__item img{object-position:50% 55%}}
+
+.pcard__badge--boot{max-width:100%;line-height:1.35}
+.product__bootoffer{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:12px 14px;background:#fff6d6;border:1px solid #f5b014;border-radius:12px;color:#15223f;font-size:15px;line-height:1.5}
+.product__bootoffer b{font-size:18px}
+.product__bootoffer a{font-weight:700;text-decoration:underline;color:inherit;align-self:flex-start}

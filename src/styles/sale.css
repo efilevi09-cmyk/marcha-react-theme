@@ -169,3 +169,8 @@ article.pcard .pcard__badge.pcard__badge--sale::after { content: none; display: 
 }
 
 .product__sale-note { font-weight: 400; color: var(--c-text); }
+
+.pcard__badge--boot{max-width:100%;line-height:1.35}
+.product__bootoffer{display:flex;flex-direction:column;gap:4px;margin:12px 0;padding:12px 14px;background:#fff6d6;border:1px solid #f5b014;border-radius:12px;color:#15223f;font-size:15px;line-height:1.5}
+.product__bootoffer b{font-size:18px}
+.product__bootoffer a{font-weight:700;text-decoration:underline;color:inherit;align-self:flex-start}
