@@ -19,6 +19,18 @@ defined( 'ABSPATH' ) || exit;
 if ( marcha_is_native_route() ) {
 	while ( have_posts() ) {
 		the_post();
+		// The title a reader sees on a guide or a post is rendered by React, which takes it from
+		// the first <h1> in this block and removes it so it is never shown twice. Where the page
+		// body has no <h1> of its own React falls back to the document title, and a crawler that
+		// does not run JavaScript was left with a page that had no main heading at all - the five
+		// buying guides among them. Printing the heading here gives every such page its <h1> in
+		// the HTML, and changes nothing on screen. Checkout and account keep their own hero.
+		$marcha_native_heading = ( is_page() || is_singular( 'post' ) )
+			&& ! ( function_exists( 'is_checkout' ) && ( is_checkout() || is_account_page() ) )
+			&& false === stripos( (string) get_post_field( 'post_content', get_the_ID() ), '<h1' );
+		if ( $marcha_native_heading ) {
+			echo '<h1>' . esc_html( get_the_title() ) . '</h1>';
+		}
 		the_content();
 	}
 }

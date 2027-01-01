@@ -581,8 +581,12 @@ add_filter(
  */
 function marcha_category_meta() {
 	return array(
+		// 69 characters was longer than Google shows in Hebrew, so the title was being cut mid-line
+		// and the shopper never saw the price or the brand. Shortened to 59: the search phrase
+		// opens it, the price that decides the click survives, and the materials stay in the
+		// snippet below. 109 ₪ is the live low price of Raisin Lak, read off the shop.
 		'נעלי-בובה-שחורות' => array(
-			'title' => 'נעלי בובה שחורות שטוחות – קטיפה, לק וג׳ינס, מידות 22–43 | מרשה בלרינה',
+			'title' => 'נעלי בובה שחורות שטוחות מ109 ₪, מידות 22 עד 43 | מרשה בלרינה',
 			'desc'  => 'נעלי בובה שחורות שטוחות בקטיפה, לק מבריק, ג׳ינס ונצנצים כסופים – בחרטום עגול ובשפיץ, מידות 22–43. משלוח מהיר לכל הארץ ואיסוף מירושלים.',
 		),
 		'נעלי-בובה-חומות' => array(
@@ -592,6 +596,15 @@ function marcha_category_meta() {
 		'נעלי-בובה-אדומות' => array(
 			'title' => 'נעלי בובה אדומות ובורדו שטוחות – לק וקטיפה | מרשה בלרינה',
 			'desc'  => 'נעלי בובה אדומות שטוחות בגוון פטל מבריק ובבורדו קטיפה – בחרטום עגול ובשפיץ. הצבע שמשדרג כל לוק. משלוח מהיר לכל הארץ ואיסוף מירושלים.',
+		),
+		// The boots copy had lived in the Yoast box, where it named the boots only as מגפי גומי.
+		// Keyword Planner puts מגפי גשם at 590 searches a month and מגפי גשם לנשים at 390, on top
+		// of the 720 for מגפי גומי לנשים that the page already answers - a thousand searches a
+		// month for the same boot under the name shoppers use in the rain. The term that the page
+		// ranks for stays first in the title; the rain wording is added beside it.
+		'boots' => array(
+			'title' => 'מגפי גומי לנשים, מגפי גשם שטוחים 169 ₪ | מרשה בלרינה',
+			'desc'  => 'מגפוני גשם מגומי אטום למים, מצופים קטיפה או בד דמוי עור, 169 ₪. מידות 30 עד 41, סוליה שטוחה לחלוטין. משלוח מהיר לכל הארץ ואיסוף מירושלים.',
 		),
 		'winter' => array(
 			'title' => 'נעלי חורף לנשים: מגפי גומי ונעלי קטיפה שטוחות | מרשה בלרינה',
